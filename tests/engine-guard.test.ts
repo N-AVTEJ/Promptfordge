@@ -9,6 +9,7 @@ import {
   getGuardStatus,
   resetGuardState,
   setTestDailyTokenBudget,
+  setTestDailySpendBudget,
   setTestRateLimit,
   RateLimitError,
   BudgetExhaustedError,
@@ -119,6 +120,23 @@ describe("PromptForge Guard Engine", () => {
       recordTokenUsage(250);
       const status = getGuardStatus();
       assert.strictEqual(status.dailyTokensUsed, 350);
+    });
+
+    it("triggers hard stop when daily USD spend budget is exhausted", () => {
+      setTestDailySpendBudget(0.01);
+      assert.doesNotThrow(() => checkDailyBudget());
+
+      recordTokenUsage(100, 0.015);
+      assert.throws(
+        () => checkDailyBudget(),
+        (err: unknown) => {
+          assert.ok(err instanceof BudgetExhaustedError);
+          assert.strictEqual(err.code, "BUDGET_EXHAUSTED");
+          assert.strictEqual(err.budgetType, "spend");
+          assert.ok(err.message.includes("Daily USD spend budget exhausted"));
+          return true;
+        }
+      );
     });
   });
 

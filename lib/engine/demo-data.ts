@@ -12,6 +12,7 @@
 import type { RunResult } from "./execute";
 import type { TechniqueAggregateResult, JudgeEvaluation, RunEvaluation } from "./evaluate";
 import type { PromptAnalysis, ImprovedPromptVersion } from "./optimize";
+import { getDemoSampleForLab } from "@/content/demo-results";
 
 let testKillSwitchOverride: boolean | null = null;
 
@@ -23,6 +24,7 @@ export function isKillSwitchActive(): boolean {
     return testKillSwitchOverride;
   }
   return (
+    process.env.AI_DISABLED === "true" ||
     process.env.PROMPTFORGE_KILL_SWITCH === "true" ||
     process.env.NEXT_PUBLIC_DEMO_MODE === "true"
   );
@@ -43,7 +45,30 @@ export interface DemoRunResult extends RunResult {
 /**
  * Pre-recorded responses for single prompt execution in playground or academy labs.
  */
-export function getDemoRunResult(prompt: string, model = "gemini-1.5-flash"): DemoRunResult {
+export function getDemoRunResult(
+  prompt: string,
+  model = "gemini-1.5-flash",
+  labId?: string
+): DemoRunResult {
+  if (labId) {
+    const sample = getDemoSampleForLab(labId, model);
+    return {
+      text: sample.text,
+      tokensIn: sample.tokensIn,
+      tokensOut: sample.tokensOut,
+      totalTokens: sample.tokensIn + sample.tokensOut,
+      latencyMs: sample.latencyMs,
+      costEstimateUsd: sample.costEstimateUsd,
+      cached: true,
+      model: sample.model,
+      provider: sample.provider,
+      finishReason: "STOP",
+      timestamp: Date.now(),
+      demoData: true,
+      demoNotice: sample.demoNotice,
+    };
+  }
+
   const lower = prompt.toLowerCase();
 
   let text = "";

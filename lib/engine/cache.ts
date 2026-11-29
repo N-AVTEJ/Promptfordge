@@ -21,10 +21,11 @@ export interface CacheKeyParams {
   model: string;
   temperature?: number;
   system?: string;
+  maxOutputTokens?: number;
 }
 
 /**
- * Computes a deterministic SHA-256 hash of normalized prompt + model + temperature + system.
+ * Computes a deterministic SHA-256 hash of normalized prompt + model + temperature + system + maxOutputTokens.
  * Uses structured JSON encoding to mathematically prevent delimiter collision injection.
  */
 export function computeCacheKey(params: CacheKeyParams): string {
@@ -36,10 +37,13 @@ export function computeCacheKey(params: CacheKeyParams): string {
     .replace(/\r\n/g, "\n")
     .trim();
   const normalizedTemp = (params.temperature ?? 0.7).toFixed(2);
+  const normalizedMaxTokens =
+    typeof params.maxOutputTokens === "number" ? params.maxOutputTokens : null;
 
   // Canonical structured JSON prevents delimiter collision vulnerabilities
   const canonicalString = JSON.stringify({
     m: normalizedModel,
+    mt: normalizedMaxTokens,
     p: normalizedPrompt,
     s: normalizedSystem,
     t: normalizedTemp,

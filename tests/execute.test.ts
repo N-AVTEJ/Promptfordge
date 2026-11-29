@@ -220,4 +220,31 @@ describe("PromptForge Execution Engine", () => {
       assert.strictEqual(res.text, "Evaluation ok");
     }
   });
+
+  it("returns demo data without calling provider when AI_DISABLED=true", async () => {
+    const prevAiDisabled = process.env.AI_DISABLED;
+    process.env.AI_DISABLED = "true";
+    let fetchCalled = false;
+    global.fetch = (async () => {
+      fetchCalled = true;
+      throw new Error("Should not call fetch when AI_DISABLED=true");
+    }) as unknown as typeof fetch;
+
+    try {
+      const res = await executePrompt({
+        prompt: "Hello world",
+        model: "gemini-1.5-flash",
+      });
+      assert.strictEqual(fetchCalled, false);
+      assert.strictEqual(res.cached, true);
+      assert.ok(res.model.includes("Demo"));
+      assert.ok((res as unknown as { demoData?: boolean }).demoData === true);
+    } finally {
+      if (prevAiDisabled === undefined) {
+        delete process.env.AI_DISABLED;
+      } else {
+        process.env.AI_DISABLED = prevAiDisabled;
+      }
+    }
+  });
 });

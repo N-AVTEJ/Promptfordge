@@ -26,14 +26,22 @@ export class BudgetExhaustedError extends Error {
   readonly code = "BUDGET_EXHAUSTED";
   readonly currentUsage: number;
   readonly dailyBudget: number;
+  readonly budgetType: "tokens" | "spend";
 
-  constructor(currentUsage: number, dailyBudget: number) {
-    super(
-      `Daily token budget exhausted (${currentUsage.toLocaleString()} / ${dailyBudget.toLocaleString()} tokens used today). The shared sandbox hard stop resets at 00:00 UTC.`
-    );
+  constructor(
+    currentUsage: number,
+    dailyBudget: number,
+    budgetType: "tokens" | "spend" = "tokens"
+  ) {
+    const message =
+      budgetType === "spend"
+        ? `Daily USD spend budget exhausted ($${currentUsage.toFixed(4)} / $${dailyBudget.toFixed(4)} spent today). The shared sandbox hard stop resets at 00:00 UTC.`
+        : `Daily token budget exhausted (${currentUsage.toLocaleString()} / ${dailyBudget.toLocaleString()} tokens used today). The shared sandbox hard stop resets at 00:00 UTC.`;
+    super(message);
     this.name = "BudgetExhaustedError";
     this.currentUsage = currentUsage;
     this.dailyBudget = dailyBudget;
+    this.budgetType = budgetType;
   }
 }
 
@@ -51,8 +59,10 @@ export class GuardValidationError extends Error {
 interface GuardState {
   ipWindows: Map<string, number[]>; // IP -> array of timestamps (ms)
   dailyTokensUsed: number;
+  dailySpendUsedUsd: number;
   currentDateUtc: string;
   dynamicDailyBudget: number | null;
+  dynamicDailySpendBudgetUsd: number | null;
   dynamicRateLimit: number | null;
 }
 
@@ -63,8 +73,10 @@ function getTodayUtcString(): string {
 const state: GuardState = {
   ipWindows: new Map(),
   dailyTokensUsed: 0,
+  dailySpendUsedUsd: 0,
   currentDateUtc: getTodayUtcString(),
   dynamicDailyBudget: null,
+  dynamicDailySpendBudgetUsd: null,
   dynamicRateLimit: null,
 };
 
@@ -82,6 +94,21 @@ export function getDailyTokenBudget(): number {
     if (!isNaN(parsed)) return parsed;
   }
   return ENGINE_CONFIG.dailyTokenBudget;
+}
+
+/**
+ * Returns current effective daily USD spend budget
+ */
+export function getDailySpendBudgetUsd(): number {
+  if (state.dynamicDailySpendBudgetUsd !== null) {
+    return state.dynamicDailySpendBudgetUsd;
+  }
+  const envVal = process.env.PROMPTFORGE_DAILY_SPEND_BUDGET_USD;
+  if (envVal) {
+    const parsed = parseFloat(envVal);
+    if (!isNaN(parsed)) return parsed;
+  }
+  return ENGINE_CONFIG.dailySpendBudgetUsd;
 }
 
 /**
@@ -140,18 +167,24 @@ export function checkRateLimit(ip: string): void {
 }
 
 /**
- * Checks if the global daily token budget has been exhausted.
+ * Checks if the global daily token budget or USD spend budget has been exhausted.
  */
 export function checkDailyBudget(): void {
   const today = getTodayUtcString();
   if (state.currentDateUtc !== today) {
     state.currentDateUtc = today;
     state.dailyTokensUsed = 0;
+    state.dailySpendUsedUsd = 0;
   }
 
-  const budget = getDailyTokenBudget();
-  if (state.dailyTokensUsed >= budget) {
-    throw new BudgetExhaustedError(state.dailyTokensUsed, budget);
+  const tokenBudget = getDailyTokenBudget();
+  if (state.dailyTokensUsed >= tokenBudget) {
+    throw new BudgetExhaustedError(state.dailyTokensUsed, tokenBudget, "tokens");
+  }
+
+  const spendBudget = getDailySpendBudgetUsd();
+  if (state.dailySpendUsedUsd >= spendBudget) {
+    throw new BudgetExhaustedError(state.dailySpendUsedUsd, spendBudget, "spend");
   }
 }
 
@@ -190,15 +223,24 @@ export function validatePayloadLimits(params: {
 }
 
 /**
- * Records token consumption into the daily budget.
+ * Records token consumption and optional USD cost into the daily budget.
  */
-export function recordTokenUsage(tokens: number): void {
+export function recordTokenUsage(tokens: number, costUsd = 0): void {
   const today = getTodayUtcString();
   if (state.currentDateUtc !== today) {
     state.currentDateUtc = today;
     state.dailyTokensUsed = 0;
+    state.dailySpendUsedUsd = 0;
   }
   state.dailyTokensUsed += Math.max(0, tokens);
+  state.dailySpendUsedUsd += Math.max(0, costUsd);
+}
+
+/**
+ * Records USD spend into the daily spend budget.
+ */
+export function recordSpendUsage(costUsd: number): void {
+  recordTokenUsage(0, costUsd);
 }
 
 /**
@@ -223,6 +265,8 @@ export function guardRequest(params: {
 export function getGuardStatus(): {
   dailyTokensUsed: number;
   dailyTokenBudget: number;
+  dailySpendUsedUsd: number;
+  dailySpendBudgetUsd: number;
   currentDateUtc: string;
   rateLimitRunsPerHour: number;
   trackedIpsCount: number;
@@ -230,6 +274,8 @@ export function getGuardStatus(): {
   return {
     dailyTokensUsed: state.dailyTokensUsed,
     dailyTokenBudget: getDailyTokenBudget(),
+    dailySpendUsedUsd: state.dailySpendUsedUsd,
+    dailySpendBudgetUsd: getDailySpendBudgetUsd(),
     currentDateUtc: state.currentDateUtc,
     rateLimitRunsPerHour: getRateLimitPerHour(),
     trackedIpsCount: state.ipWindows.size,
@@ -243,6 +289,10 @@ export function setTestDailyTokenBudget(budget: number | null): void {
   state.dynamicDailyBudget = budget;
 }
 
+export function setTestDailySpendBudget(budgetUsd: number | null): void {
+  state.dynamicDailySpendBudgetUsd = budgetUsd;
+}
+
 export function setTestRateLimit(limit: number | null): void {
   state.dynamicRateLimit = limit;
 }
@@ -250,7 +300,9 @@ export function setTestRateLimit(limit: number | null): void {
 export function resetGuardState(): void {
   state.ipWindows.clear();
   state.dailyTokensUsed = 0;
+  state.dailySpendUsedUsd = 0;
   state.currentDateUtc = getTodayUtcString();
   state.dynamicDailyBudget = null;
+  state.dynamicDailySpendBudgetUsd = null;
   state.dynamicRateLimit = null;
 }

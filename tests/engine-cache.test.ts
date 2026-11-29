@@ -209,5 +209,21 @@ describe("PromptForge Engine LRU Cache & Key Hashing", () => {
       assert.strictEqual(disabledCache.get("disabledKey"), null);
       assert.strictEqual(disabledCache.size(), 0);
     });
+
+    it("distinguishes cache keys when maxOutputTokens differs", () => {
+      const key100 = computeCacheKey({
+        prompt: "Explain caching",
+        model: "gemini-1.5-flash",
+        temperature: 0.5,
+        maxOutputTokens: 100,
+      });
+      const key500 = computeCacheKey({
+        prompt: "Explain caching",
+        model: "gemini-1.5-flash",
+        temperature: 0.5,
+        maxOutputTokens: 500,
+      });
+      assert.notStrictEqual(key100, key500);
+    });
   });
 });

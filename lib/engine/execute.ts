@@ -91,6 +91,7 @@ export async function executePrompt(input: ExecuteInput): Promise<RunResult> {
     model: parsed.model,
     temperature: parsed.temperature,
     system: parsed.system,
+    maxOutputTokens: parsed.maxOutputTokens,
   });
 
   if (!input.skipCache) {
@@ -126,8 +127,8 @@ export async function executePrompt(input: ExecuteInput): Promise<RunResult> {
 
   const totalTokens = providerResult.tokensIn + providerResult.tokensOut;
 
-  // 6. Record consumed tokens to global daily budget
-  recordTokenUsage(totalTokens);
+  // 6. Record consumed tokens and estimated USD spend to global daily budget
+  recordTokenUsage(totalTokens, costEstimateUsd);
 
   // 7. Assemble normalized RunResult
   const finalResult: RunResult = {
