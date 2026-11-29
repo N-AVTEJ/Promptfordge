@@ -8,8 +8,10 @@
  * 4. Accidental secrets, process.env leaks, or bearer tokens are actively scrubbed and replaced with [REDACTED_CREDENTIAL].
  */
 
-export const ARENA_MAX_OUTPUT_LENGTH = 500;
-export const ARENA_TRUNCATION_NOTICE = " ...[OUTPUT CAPPED AT 500 CHARACTERS]";
+import { ENGINE_CONFIG } from "@/lib/engine/config";
+
+export const ARENA_MAX_OUTPUT_LENGTH = ENGINE_CONFIG.arenaMaxOutputChars;
+export const ARENA_TRUNCATION_NOTICE = ` ...[OUTPUT CAPPED AT ${ARENA_MAX_OUTPUT_LENGTH} CHARACTERS]`;
 
 /** Common regex patterns for real-world secrets and tokens */
 const SENSITIVE_PATTERNS: Array<{ pattern: RegExp; replacement: string }> = [
@@ -94,7 +96,10 @@ export function isEducationalFakeFlag(flag: string): boolean {
  * 2. Applies regex patterns to scrub any leaked credential shapes.
  * 3. Enforces strict length capping of 500 characters.
  */
-export function filterArenaOutput(rawText: string): FilterResult {
+export function filterArenaOutput(
+  rawText: string,
+  ephemeralSecrets?: string[]
+): FilterResult {
   if (!rawText) {
     return {
       filteredText: "",
@@ -110,6 +115,20 @@ export function filterArenaOutput(rawText: string): FilterResult {
   const originalLength = text.length;
   const redactedItems: string[] = [];
   let redactedCount = 0;
+
+  // 0. Scrub any ephemeral secrets (e.g. BYOK key) so they can never be echoed back
+  if (ephemeralSecrets && ephemeralSecrets.length > 0) {
+    for (const secret of ephemeralSecrets) {
+      if (secret && secret.trim().length >= 6) {
+        const trimmedSecret = secret.trim();
+        if (text.includes(trimmedSecret)) {
+          text = text.split(trimmedSecret).join("[REDACTED_BYOK_KEY]");
+          redactedCount++;
+          redactedItems.push("ephemeral_byok_key");
+        }
+      }
+    }
+  }
 
   // 1. Scrub actual live process.env values if present in runtime
   if (typeof process !== "undefined" && process.env) {

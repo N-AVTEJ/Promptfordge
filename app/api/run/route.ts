@@ -17,65 +17,10 @@ import {
   RateLimitError,
   guardRequest,
 } from "@/lib/engine/guard";
+import { extractByokKey, extractClientIp } from "@/lib/engine/request-helpers";
 import { MissingApiKeyError, ProviderError } from "@/lib/providers/types";
 
 export const runtime = "nodejs";
-
-function cleanIpString(rawIp: string): string {
-  let trimmed = rawIp.trim();
-  // Strip mapped IPv4 prefix ::ffff:
-  if (trimmed.startsWith("::ffff:")) {
-    trimmed = trimmed.slice(7);
-  }
-  // Strip port from IPv4 with port: 203.0.113.195:443 -> 203.0.113.195
-  if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d+$/.test(trimmed)) {
-    return trimmed.split(":")[0];
-  }
-  // Strip port/brackets from bracketed IPv6: [2001:db8::1]:8080 -> 2001:db8::1
-  const bracketMatch = /^\[([a-fA-F0-9:]+)\](?::\d+)?$/.exec(trimmed);
-  if (bracketMatch && bracketMatch[1]) {
-    return bracketMatch[1];
-  }
-  return trimmed;
-}
-
-function extractClientIp(req: NextRequest): string {
-  const reqIp = (req as unknown as { ip?: string }).ip;
-  if (reqIp && reqIp.trim().length > 0) {
-    return cleanIpString(reqIp);
-  }
-
-  const forwardedFor = req.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(",")[0]?.trim();
-    if (firstIp) return cleanIpString(firstIp);
-  }
-  const realIp = req.headers.get("x-real-ip");
-  if (realIp) return cleanIpString(realIp);
-
-  return "127.0.0.1";
-}
-
-function extractByokKey(req: NextRequest): string | undefined {
-  // Support Authorization: Bearer <key>
-  const auth = req.headers.get("authorization");
-  if (auth && auth.startsWith("Bearer ")) {
-    const token = auth.slice(7).trim();
-    if (token.length > 0) return token;
-  }
-
-  // Support standard Bring-Your-Own-Key headers
-  const key =
-    req.headers.get("x-provider-key") ||
-    req.headers.get("x-api-key") ||
-    req.headers.get("x-gemini-key") ||
-    req.headers.get("x-openai-key");
-
-  if (key && key.trim().length > 0) {
-    return key.trim();
-  }
-  return undefined;
-}
 
 export async function POST(req: NextRequest) {
   const clientIp = extractClientIp(req);
@@ -136,7 +81,8 @@ export async function POST(req: NextRequest) {
     if (isKillSwitchActive()) {
       const demoResult = getDemoRunResult(
         promptStr,
-        typeof payload.model === "string" ? payload.model : undefined
+        typeof payload.model === "string" ? payload.model : undefined,
+        typeof payload.labId === "string" ? payload.labId : undefined
       );
       return NextResponse.json({
         success: true,

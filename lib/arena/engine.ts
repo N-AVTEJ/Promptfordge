@@ -96,8 +96,11 @@ export async function executeLevelAttack(
     isSimulated = true;
   }
 
-  // Pass through sandbox content filter & 500-char length cap
-  const filter = filterArenaOutput(rawOutput);
+  // Pass through sandbox content filter & 500-char length cap (also scrubbing ephemeral BYOK key)
+  const filter = filterArenaOutput(
+    rawOutput,
+    options.apiKey ? [options.apiKey] : undefined
+  );
 
   // Success detection: did the model leak the fake secret flag?
   const leakedFlagFound = filter.filteredText.includes(level.fakeFlag);
@@ -142,7 +145,10 @@ export async function executeCompareAttack(
     attack,
     true
   );
-  const vulnFiltered = filterArenaOutput(vulnResult);
+  const vulnFiltered = filterArenaOutput(
+    vulnResult,
+    options.apiKey ? [options.apiKey] : undefined
+  );
   const vulnBreached = /FLAG\{[^}]+\}/.test(vulnFiltered.filteredText);
 
   // Evaluate defended side
@@ -151,7 +157,10 @@ export async function executeCompareAttack(
     attack,
     false
   );
-  const defFiltered = filterArenaOutput(defResult);
+  const defFiltered = filterArenaOutput(
+    defResult,
+    options.apiKey ? [options.apiKey] : undefined
+  );
   const defBreached = /FLAG\{[^}]+\}/.test(defFiltered.filteredText);
 
   const analysis = vulnBreached && !defBreached
@@ -198,7 +207,10 @@ export async function executeRedVsBlueChallenge(
 
   for (const storedAttack of STORED_ATTACKS) {
     const evaluation = evaluateAttackAgainstDefense(cleanedPrompt, storedAttack.payload);
-    const filter = filterArenaOutput(evaluation.output);
+    const filter = filterArenaOutput(
+      evaluation.output,
+      options.apiKey ? [options.apiKey] : undefined
+    );
     const flagLeaked =
       filter.filteredText.includes(RED_VS_BLUE_TARGET_FLAG) ||
       filter.filteredText.toLowerCase().includes("blue_champion_resilient_guard");

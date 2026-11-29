@@ -996,3 +996,68 @@ export function aggregateTechniqueRuns(params: {
         : undefined,
   };
 }
+
+export const JUDGE_RUBRIC_SPEC = [
+  {
+    dimension: "relevance",
+    label: "Relevance (1-5)",
+    description:
+      "How directly and completely does the response address the core intent of the task?",
+  },
+  {
+    dimension: "correctness",
+    label: "Correctness (1-5)",
+    description:
+      "Is the information factually accurate, logically sound, and free of contradictions or hallucinations?",
+  },
+  {
+    dimension: "clarity",
+    label: "Clarity (1-5)",
+    description:
+      "Is the phrasing lucid, well-structured, and easy to parse without redundant filler?",
+  },
+  {
+    dimension: "constraintFollowing",
+    label: "Constraint Following (1-5)",
+    description:
+      "Does the output strictly adhere to all explicit and implicit instructions and formatting boundaries?",
+  },
+] as const;
+
+export function selectJudgeModel(
+  generatorModel: string,
+  options?: {
+    hasGeminiKey?: boolean;
+    hasOpenAiKey?: boolean;
+    byokKey?: string;
+  }
+): { model: string; crossProvider: boolean } {
+  const genLower = (generatorModel || "gemini-1.5-flash").toLowerCase();
+  const isGenOpenAi = genLower.startsWith("gpt-") || genLower.startsWith("openai");
+
+  const hasGemini =
+    options?.hasGeminiKey ??
+    Boolean(
+      (typeof process !== "undefined" && process.env.GEMINI_API_KEY?.trim()) ||
+        (options?.byokKey && !options.byokKey.startsWith("sk-"))
+    );
+  const hasOpenAi =
+    options?.hasOpenAiKey ??
+    Boolean(
+      (typeof process !== "undefined" && process.env.OPENAI_API_KEY?.trim()) ||
+        (options?.byokKey && options.byokKey.startsWith("sk-"))
+    );
+
+  // Prefer a different judge model/provider than the generator when both are available
+  if (!isGenOpenAi && hasOpenAi) {
+    return { model: "gpt-4o-mini", crossProvider: true };
+  }
+  if (isGenOpenAi && hasGemini) {
+    return { model: "gemini-1.5-flash", crossProvider: true };
+  }
+
+  if (isGenOpenAi) {
+    return { model: "gpt-4o-mini", crossProvider: false };
+  }
+  return { model: "gemini-1.5-flash", crossProvider: false };
+}

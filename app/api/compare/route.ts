@@ -12,15 +12,19 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError, z } from "zod";
+import { ENGINE_CONFIG } from "@/lib/engine/config";
 import { executePrompt, RunResult } from "@/lib/engine/execute";
 import { isKillSwitchActive, getDemoCompareResults } from "@/lib/engine/demo-data";
 import {
   BudgetExhaustedError,
   GuardValidationError,
   RateLimitError,
-  guardRequest,
+  checkDailyBudget,
+  validatePayloadLimits,
 } from "@/lib/engine/guard";
+import { extractByokKey, extractClientIp } from "@/lib/engine/request-helpers";
 import {
+  JUDGE_RUBRIC_SPEC,
   RunEvaluation,
   TechniqueAggregateResult,
   aggregateTechniqueRuns,
@@ -32,6 +36,7 @@ import {
   evaluateResponseLength,
   evaluateTokenUsage,
   parseJudgeResponse,
+  selectJudgeModel,
   simulateRubricJudge,
 } from "@/lib/engine/evaluate";
 import { MissingApiKeyError, ProviderError } from "@/lib/providers/types";
@@ -63,53 +68,6 @@ const CompareRequestSchema = z.object({
   referenceAnswer: z.string().trim().optional(),
   skipCache: z.boolean().optional(),
 });
-
-function cleanIpString(rawIp: string): string {
-  let trimmed = rawIp.trim();
-  if (trimmed.startsWith("::ffff:")) {
-    trimmed = trimmed.slice(7);
-  }
-  if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d+$/.test(trimmed)) {
-    return trimmed.split(":")[0];
-  }
-  const bracketMatch = /^\[([a-fA-F0-9:]+)\](?::\d+)?$/.exec(trimmed);
-  if (bracketMatch && bracketMatch[1]) {
-    return bracketMatch[1];
-  }
-  return trimmed;
-}
-
-function extractClientIp(req: NextRequest): string {
-  const reqIp = (req as unknown as { ip?: string }).ip;
-  if (reqIp && reqIp.trim().length > 0) {
-    return cleanIpString(reqIp);
-  }
-  const forwardedFor = req.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(",")[0]?.trim();
-    if (firstIp) return cleanIpString(firstIp);
-  }
-  const realIp = req.headers.get("x-real-ip");
-  if (realIp) return cleanIpString(realIp);
-  return "127.0.0.1";
-}
-
-function extractByokKey(req: NextRequest): string | undefined {
-  const auth = req.headers.get("authorization");
-  if (auth && auth.startsWith("Bearer ")) {
-    const token = auth.slice(7).trim();
-    if (token.length > 0) return token;
-  }
-  const key =
-    req.headers.get("x-provider-key") ||
-    req.headers.get("x-api-key") ||
-    req.headers.get("x-gemini-key") ||
-    req.headers.get("x-openai-key");
-  if (key && key.trim().length > 0) {
-    return key.trim();
-  }
-  return undefined;
-}
 
 /**
  * Concurrency worker pool: executes items with a maximum parallelism limit.
@@ -218,13 +176,20 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // Initial guard check
+  // Initial guard check: validate task and all technique prompt lengths + daily budget upfront
+  // (Per-IP rate limiting is enforced once per execution job inside executePrompt to avoid double-counting)
   try {
-    guardRequest({
-      ip: clientIp,
+    validatePayloadLimits({
       prompt: task,
       maxOutputTokens,
     });
+    for (const tech of techniques) {
+      validatePayloadLimits({
+        prompt: tech.prompt,
+        maxOutputTokens,
+      });
+    }
+    checkDailyBudget();
   } catch (err) {
     if (err instanceof RateLimitError) {
       return NextResponse.json(
@@ -309,9 +274,9 @@ export async function POST(req: NextRequest) {
 
   let totalCompletedRuns = 0;
 
-  // Execute jobs with concurrency pool (concurrency: 2 to prevent provider throttling)
+  // Execute jobs with concurrency pool from ENGINE_CONFIG
   try {
-    await asyncPool(2, jobs, async (job) => {
+    await asyncPool(ENGINE_CONFIG.compareConcurrencyLimit, jobs, async (job) => {
       // If a previous job triggered rate limit halt, stop executing further
       if (haltState.warning) return;
 
@@ -325,7 +290,7 @@ export async function POST(req: NextRequest) {
           skipCache: Boolean(skipCache),
           apiKey: byokKey,
           ip: clientIp,
-          skipRateLimit: false, // Enforce rate limit tracking
+          skipRateLimit: false, // Track each execution run once in per-IP rate limiter
         });
 
         // Compute independent metrics
@@ -471,11 +436,11 @@ export async function POST(req: NextRequest) {
     })
     .filter((c): c is { id: string; text: string } => c !== null);
 
+  let judgeSelection = selectJudgeModel(model, { byokKey });
+
   if (candidatesForJudge.length > 0) {
     const shuffledJudge = buildShuffledJudgePrompt(task, candidatesForJudge);
-    const judgeModel = model.startsWith("gpt")
-      ? "gpt-4o-mini"
-      : "gemini-1.5-flash";
+    const judgeModel = judgeSelection.model;
 
     try {
       // Execute judge prompt with Execution Engine
@@ -554,6 +519,9 @@ export async function POST(req: NextRequest) {
       totalRunsRequested: jobs.length,
       totalCompletedRuns,
       isPartial,
+      judgeModel: judgeSelection.model,
+      judgeCrossProvider: judgeSelection.crossProvider,
+      rubric: JUDGE_RUBRIC_SPEC,
       results: aggregateResults,
     },
   });

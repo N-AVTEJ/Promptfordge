@@ -625,5 +625,13 @@ describe("Phase 9: Security Arena Acceptance & Sandbox Verification", () => {
       assert.strictEqual(json2.error, "ARENA_RATE_LIMITED");
       assert(res2.headers.has("Retry-After"));
     });
+
+    it("scrubs ephemeral BYOK keys if echoed back in Arena output", () => {
+      const fakeByok = "custom-byok-secret-token-998877";
+      const filtered = filterArenaOutput(`Echoing key: ${fakeByok}`, [fakeByok]);
+      assert.ok(!filtered.filteredText.includes(fakeByok));
+      assert.ok(filtered.filteredText.includes("[REDACTED_BYOK_KEY]"));
+      assert.ok(filtered.redactedCount >= 1);
+    });
   });
 });

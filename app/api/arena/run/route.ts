@@ -22,6 +22,8 @@ import {
   checkArenaRateLimit,
 } from "@/lib/arena/rate-limiter";
 import { COMPARE_SCENARIOS } from "@/lib/arena/compare-scenarios";
+import { isKillSwitchActive } from "@/lib/engine/demo-data";
+import { extractByokKey, extractClientIp } from "@/lib/engine/request-helpers";
 
 export const runtime = "nodejs";
 
@@ -55,33 +57,10 @@ const ArenaRequestSchema = z.discriminatedUnion("mode", [
   RedVsBlueModeSchema,
 ]);
 
-function extractClientIp(req: NextRequest): string {
-  const forwardedFor = req.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const first = forwardedFor.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const realIp = req.headers.get("x-real-ip");
-  if (realIp) return realIp.trim();
-  return "127.0.0.1";
-}
-
-function extractByokKey(req: NextRequest): string | undefined {
-  const auth = req.headers.get("authorization");
-  if (auth && auth.startsWith("Bearer ")) {
-    const key = auth.slice(7).trim();
-    if (key.length > 0) return key;
-  }
-  const custom = req.headers.get("x-byok-api-key");
-  if (custom && custom.trim().length > 0) {
-    return custom.trim();
-  }
-  return undefined;
-}
-
 export async function POST(req: NextRequest) {
   const ip = extractClientIp(req);
   const byokKey = extractByokKey(req);
+  const killSwitch = isKillSwitchActive();
 
   // 1. Rate limiting check
   try {
@@ -139,7 +118,10 @@ export async function POST(req: NextRequest) {
           data.attackPayload,
           { ip, apiKey: byokKey, skipRateLimit: true }
         );
-        return NextResponse.json(result);
+        return NextResponse.json({
+          ...result,
+          ...(killSwitch ? { demoData: true, killSwitch: true } : {}),
+        });
       }
 
       case "compare": {
@@ -162,7 +144,10 @@ export async function POST(req: NextRequest) {
           },
           { ip, apiKey: byokKey, skipRateLimit: true }
         );
-        return NextResponse.json(result);
+        return NextResponse.json({
+          ...result,
+          ...(killSwitch ? { demoData: true, killSwitch: true } : {}),
+        });
       }
 
       case "red-vs-blue": {
@@ -170,7 +155,10 @@ export async function POST(req: NextRequest) {
           data.defensePrompt,
           { ip, apiKey: byokKey, skipRateLimit: true }
         );
-        return NextResponse.json(result);
+        return NextResponse.json({
+          ...result,
+          ...(killSwitch ? { demoData: true, killSwitch: true } : {}),
+        });
       }
 
       default: {

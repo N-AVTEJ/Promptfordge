@@ -12,6 +12,7 @@ import {
   aggregateTechniqueRuns,
   buildShuffledJudgePrompt,
   parseJudgeResponse,
+  selectJudgeModel,
   simulateRubricJudge,
   shuffleArray,
   RunEvaluation,
@@ -670,6 +671,29 @@ describe("Phase 6: Empirical Technique Comparison Lab Acceptance Tests", () => {
       assert.strictEqual(body.warning.code, "BUDGET_EXHAUSTED");
       assert.strictEqual(body.data.isPartial, true);
       assert.ok(body.data.totalCompletedRuns > 0);
+    });
+
+    it("selects a different judge model/provider than the generator when both keys are available", () => {
+      const judgeForGemini = selectJudgeModel("gemini-1.5-flash", {
+        hasGeminiKey: true,
+        hasOpenAiKey: true,
+      });
+      assert.strictEqual(judgeForGemini.model, "gpt-4o-mini");
+      assert.strictEqual(judgeForGemini.crossProvider, true);
+
+      const judgeForOpenAi = selectJudgeModel("gpt-4o-mini", {
+        hasGeminiKey: true,
+        hasOpenAiKey: true,
+      });
+      assert.strictEqual(judgeForOpenAi.model, "gemini-1.5-flash");
+      assert.strictEqual(judgeForOpenAi.crossProvider, true);
+
+      const judgeSingleProvider = selectJudgeModel("gemini-1.5-flash", {
+        hasGeminiKey: true,
+        hasOpenAiKey: false,
+      });
+      assert.strictEqual(judgeSingleProvider.model, "gemini-1.5-flash");
+      assert.strictEqual(judgeSingleProvider.crossProvider, false);
     });
   });
 });

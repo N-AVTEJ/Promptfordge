@@ -19,7 +19,9 @@ import {
   RateLimitError,
   guardRequest,
 } from "@/lib/engine/guard";
+import { extractByokKey, extractClientIp } from "@/lib/engine/request-helpers";
 import {
+  JUDGE_RUBRIC_SPEC,
   evaluateCost,
   evaluateFormatCompliance,
   evaluateLatency,
@@ -29,6 +31,7 @@ import {
   RunEvaluation,
   buildShuffledJudgePrompt,
   parseJudgeResponse,
+  selectJudgeModel,
   simulateRubricJudge,
 } from "@/lib/engine/evaluate";
 import {
@@ -49,49 +52,6 @@ const OptimizeRequestSchema = z.object({
   maxOutputTokens: z.number().int().positive().optional(),
   simulate: z.boolean().optional(),
 });
-
-function cleanIpString(rawIp: string): string {
-  let trimmed = rawIp.trim();
-  if (trimmed.startsWith("::ffff:")) {
-    trimmed = trimmed.slice(7);
-  }
-  if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d+$/.test(trimmed)) {
-    return trimmed.split(":")[0];
-  }
-  const bracketMatch = /^\[([a-fA-F0-9:]+)\](?::\d+)?$/.exec(trimmed);
-  if (bracketMatch && bracketMatch[1]) {
-    return bracketMatch[1];
-  }
-  return trimmed;
-}
-
-function extractClientIp(req: NextRequest): string {
-  const reqIp = (req as unknown as { ip?: string }).ip;
-  if (reqIp && reqIp.trim().length > 0) {
-    return cleanIpString(reqIp);
-  }
-  const forwardedFor = req.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(",")[0]?.trim();
-    if (firstIp) return cleanIpString(firstIp);
-  }
-  const realIp = req.headers.get("x-real-ip");
-  if (realIp) return cleanIpString(realIp);
-  return "127.0.0.1";
-}
-
-function extractByokKey(req: NextRequest): string | undefined {
-  const auth = req.headers.get("authorization");
-  if (auth && auth.startsWith("Bearer ")) {
-    const token = auth.slice(7).trim();
-    if (token.length > 0) return token;
-  }
-  const custom = req.headers.get("x-api-key");
-  if (custom && custom.trim().length > 0) {
-    return custom.trim();
-  }
-  return undefined;
-}
 
 export interface MetricDelta {
   original: number;
@@ -363,12 +323,14 @@ export async function POST(req: NextRequest) {
     !isKillSwitchActive() &&
     Boolean(byokKey || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY);
 
+  const judgeSelection = selectJudgeModel(model, { byokKey });
+
   if (hasLiveKey && !simulate) {
     try {
       const judgeRun = await executePrompt({
         prompt: shuffledJudge.prompt,
         system: shuffledJudge.system,
-        model: "gemini-1.5-flash",
+        model: judgeSelection.model,
         temperature: 0.1,
         apiKey: byokKey,
         skipRateLimit: true,
@@ -501,6 +463,9 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({
     success: true,
+    judgeModel: judgeSelection.model,
+    judgeCrossProvider: judgeSelection.crossProvider,
+    rubric: JUDGE_RUBRIC_SPEC,
     original: {
       prompt,
       analysis: promptAnalysis,

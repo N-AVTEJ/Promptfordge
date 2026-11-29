@@ -3,6 +3,8 @@
  * Enforces stricter rate limits than standard labs (15 runs / hour with burst protection of 8 / min).
  */
 
+import { ENGINE_CONFIG } from "@/lib/engine/config";
+
 export class ArenaRateLimitError extends Error {
   readonly code = "ARENA_RATE_LIMITED";
   readonly retryAfterSeconds: number;
@@ -26,8 +28,8 @@ interface ArenaRateLimiterState {
   burstLimit: number;
 }
 
-const DEFAULT_HOURLY_LIMIT = 15; // Stricter than standard 20/hr
-const DEFAULT_BURST_LIMIT = 8; // Max 8 runs in a 60-second window
+const DEFAULT_HOURLY_LIMIT = ENGINE_CONFIG.arenaRateLimitPerHour; // Stricter than standard 20/hr
+const DEFAULT_BURST_LIMIT = ENGINE_CONFIG.arenaBurstPerMinute; // Max 8 runs in a 60-second window
 
 const state: ArenaRateLimiterState = {
   clientHourlyRuns: new Map(),
