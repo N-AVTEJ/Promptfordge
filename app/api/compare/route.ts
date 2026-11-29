@@ -436,7 +436,7 @@ export async function POST(req: NextRequest) {
     })
     .filter((c): c is { id: string; text: string } => c !== null);
 
-  let judgeSelection = selectJudgeModel(model, { byokKey });
+  const judgeSelection = selectJudgeModel(model, { byokKey });
 
   if (candidatesForJudge.length > 0) {
     const shuffledJudge = buildShuffledJudgePrompt(task, candidatesForJudge);
