@@ -20,6 +20,8 @@ export function AgentLab() {
   // Agent Loop State
   const [currentLoopStep, setCurrentLoopStep] = useState<number>(0);
   const [isLoopAutoPlaying, setIsLoopAutoPlaying] = useState(false);
+  const [liveStepOutput, setLiveStepOutput] = useState<string | null>(null);
+  const [isLiveStepRunning, setIsLiveStepRunning] = useState(false);
 
   const loopSteps = [
     {
@@ -88,7 +90,39 @@ export function AgentLab() {
         });
       }, 1800);
     }
-    return () => clearInterval(timer);
+    const runLiveAgentStep = async () => {
+    setIsLiveStepRunning(true);
+    setLiveStepOutput(null);
+    const active = loopSteps[currentLoopStep];
+    try {
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: `Agent Phase: ${active.phase} (${active.title})\nContext: ${active.description}\n\nGenerate the next concise Thought/Action JSON or final synthesis for this agent step.`,
+          system: "You are an autonomous ReAct agent step simulator. Respond concisely.",
+          model: "gemini-1.5-flash",
+          temperature: 0.2,
+          maxOutputTokens: 300,
+          labId: "agent-lab",
+        }),
+      });
+      const json = await res.json();
+      const text = json.data?.text ?? json.data?.output;
+      if (json.success && text) {
+        const isDemo = Boolean(json.demoData || json.data?.demoData);
+        setLiveStepOutput(isDemo ? `[Demo data]\n${text}` : text);
+      } else {
+        setLiveStepOutput(`[Demo data]\n${active.code}`);
+      }
+    } catch {
+      setLiveStepOutput(`[Demo data]\n${active.code}`);
+    } finally {
+      setIsLiveStepRunning(false);
+    }
+  };
+
+  return () => clearInterval(timer);
   }, [isLoopAutoPlaying, loopSteps.length]);
 
   // Keyboard shortcut listener (Cmd / Ctrl + Enter toggles Agent execution loop)
@@ -100,8 +134,72 @@ export function AgentLab() {
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const runLiveAgentStep = async () => {
+    setIsLiveStepRunning(true);
+    setLiveStepOutput(null);
+    const active = loopSteps[currentLoopStep];
+    try {
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: `Agent Phase: ${active.phase} (${active.title})\nContext: ${active.description}\n\nGenerate the next concise Thought/Action JSON or final synthesis for this agent step.`,
+          system: "You are an autonomous ReAct agent step simulator. Respond concisely.",
+          model: "gemini-1.5-flash",
+          temperature: 0.2,
+          maxOutputTokens: 300,
+          labId: "agent-lab",
+        }),
+      });
+      const json = await res.json();
+      const text = json.data?.text ?? json.data?.output;
+      if (json.success && text) {
+        const isDemo = Boolean(json.demoData || json.data?.demoData);
+        setLiveStepOutput(isDemo ? `[Demo data]\n${text}` : text);
+      } else {
+        setLiveStepOutput(`[Demo data]\n${active.code}`);
+      }
+    } catch {
+      setLiveStepOutput(`[Demo data]\n${active.code}`);
+    } finally {
+      setIsLiveStepRunning(false);
+    }
+  };
+
+  return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  const runLiveAgentStep = async () => {
+    setIsLiveStepRunning(true);
+    setLiveStepOutput(null);
+    const active = loopSteps[currentLoopStep];
+    try {
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: `Agent Phase: ${active.phase} (${active.title})\nContext: ${active.description}\n\nGenerate the next concise Thought/Action JSON or final synthesis for this agent step.`,
+          system: "You are an autonomous ReAct agent step simulator. Respond concisely.",
+          model: "gemini-1.5-flash",
+          temperature: 0.2,
+          maxOutputTokens: 300,
+          labId: "agent-lab",
+        }),
+      });
+      const json = await res.json();
+      const text = json.data?.text ?? json.data?.output;
+      if (json.success && text) {
+        const isDemo = Boolean(json.demoData || json.data?.demoData);
+        setLiveStepOutput(isDemo ? `[Demo data]\n${text}` : text);
+      } else {
+        setLiveStepOutput(`[Demo data]\n${active.code}`);
+      }
+    } catch {
+      setLiveStepOutput(`[Demo data]\n${active.code}`);
+    } finally {
+      setIsLiveStepRunning(false);
+    }
+  };
 
   return (
     <div className="space-y-8 pb-16">
@@ -208,8 +306,23 @@ export function AgentLab() {
               >
                 {isLoopAutoPlaying ? "Pause Loop" : "Auto-Run Loop"}
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={runLiveAgentStep}
+                disabled={isLiveStepRunning}
+                className="font-mono text-xs border-ultramarine/40 text-ultramarine"
+              >
+                {isLiveStepRunning ? "Running..." : "Run Step via Engine"}
+              </Button>
             </div>
           </div>
+
+          {liveStepOutput && (
+            <div className="rounded-xl border border-ultramarine/20 bg-ultramarine/5 p-3 font-mono text-xs text-navy whitespace-pre-wrap">
+              {liveStepOutput}
+            </div>
+          )}
 
           {/* Stepper Timeline Bar */}
           <div className="grid grid-cols-5 gap-2">

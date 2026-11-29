@@ -157,18 +157,21 @@ export function DomainPromptLab() {
           model: cfg?.model || "gemini-1.5-flash",
           temperature: 0.3,
           maxOutputTokens: 800,
+          labId: "domain-lab",
         }),
       });
 
       const json = await res.json();
       const elapsed = Math.round(performance.now() - start);
+      const resultText = json.data?.text ?? json.data?.output;
 
-      if (json.success && json.data?.output) {
-        setOutput(json.data.output);
+      if (json.success && resultText) {
+        const isDemo = Boolean(json.demoData || json.data?.demoData);
+        setOutput(isDemo ? `[Demo data]\n\n${resultText}` : resultText);
         setTelemetry({
-          latencyMs: json.data.telemetry?.latencyMs || elapsed,
-          tokens: json.data.telemetry?.outputTokens || 180,
-          costUsd: json.data.telemetry?.costUsd || 0.00008,
+          latencyMs: json.data.latencyMs ?? json.data.telemetry?.latencyMs ?? elapsed,
+          tokens: json.data.tokensOut ?? json.data.telemetry?.outputTokens ?? 180,
+          costUsd: json.data.costEstimateUsd ?? json.data.telemetry?.costUsd ?? 0.00008,
         });
       } else {
         // High fidelity demo fallback

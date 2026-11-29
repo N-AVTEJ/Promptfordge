@@ -124,42 +124,61 @@ export function ToolLab() {
     setToolCalls([]);
     setFinalSynthesizedAnswer(null);
 
-    setTimeout(() => {
-      // Step 1: Model analyzes prompt and emits tool calls
-      const calls: ToolCallItem[] = [
-        {
-          id: "call_calc_01",
-          tool: "calculator",
-          arguments: { expression: "45 * 39 * 12 * (1 - 0.08)" },
-          result: executeCalculator("45 * 39 * 12 * 0.92"),
-        },
-        {
-          id: "call_lookup_02",
-          tool: "lookup",
-          arguments: { key: "api_rate_limit_pro" },
-          result: executeLookup("api_rate_limit_pro"),
-        },
-      ];
+    const calls: ToolCallItem[] = [
+      {
+        id: "call_calc_01",
+        tool: "calculator",
+        arguments: { expression: "45 * 39 * 12 * (1 - 0.08)" },
+        result: executeCalculator("45 * 39 * 12 * 0.92"),
+      },
+      {
+        id: "call_lookup_02",
+        tool: "lookup",
+        arguments: { key: "api_rate_limit_pro" },
+        result: executeLookup("api_rate_limit_pro"),
+      },
+    ];
 
-      if (toolPrompt.toLowerCase().includes("weather") || toolPrompt.toLowerCase().includes("city")) {
-        calls.push({
-          id: "call_weather_03",
-          tool: "weather_mock",
-          arguments: { city: "San Francisco" },
-          result: executeWeather("San Francisco"),
-        });
+    if (toolPrompt.toLowerCase().includes("weather") || toolPrompt.toLowerCase().includes("city")) {
+      calls.push({
+        id: "call_weather_03",
+        tool: "weather_mock",
+        arguments: { city: "San Francisco" },
+        result: executeWeather("San Francisco"),
+      });
+    }
+
+    setToolCalls(calls);
+
+    const demoAnswer =
+      "[Demo data]\n\n### Executive Cost & Capability Synthesis\n\n1. **Annual Financial Breakdown**:\n   - 45 Pro licenses @ $39/mo = $1,755/month base\n   - Annual unadjusted total: $21,060/year\n   - With 8% Enterprise Discount: **$19,375.20/year** (calculated via tool call `calculator(45 * 39 * 12 * 0.92)`)\n\n2. **Pro Tier API Rate Limits** (via tool call `lookup(api_rate_limit_pro)`):\n   - **600 requests/minute**\n   - **50,000 daily token quota**\n   - Up to 5 concurrent persistent websocket connections.";
+
+    try {
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: `User Request: ${toolPrompt}\n\nExecuted Tool Results:\n${JSON.stringify(calls, null, 2)}\n\nSynthesize a concise, accurate final answer citing the tool results above.`,
+          system: "You are a tool-augmented assistant. Synthesize the provided tool outputs accurately.",
+          model: "gemini-1.5-flash",
+          temperature: 0.2,
+          maxOutputTokens: 500,
+          labId: "tool-lab",
+        }),
+      });
+      const json = await res.json();
+      const resultText = json.data?.text ?? json.data?.output;
+      if (json.success && resultText) {
+        const isDemo = Boolean(json.demoData || json.data?.demoData);
+        setFinalSynthesizedAnswer(isDemo ? `[Demo data]\n\n${resultText}` : resultText);
+      } else {
+        setFinalSynthesizedAnswer(demoAnswer);
       }
-
-      setToolCalls(calls);
-
-      // Step 2: Model receives tool results and synthesizes output
-      setTimeout(() => {
-        const answer =
-          "### Executive Cost & Capability Synthesis\n\n1. **Annual Financial Breakdown**:\n   - 45 Pro licenses @ $39/mo = $1,755/month base\n   - Annual unadjusted total: $21,060/year\n   - With 8% Enterprise Discount: **$19,375.20/year** (calculated via tool call `calculator(45 * 39 * 12 * 0.92)`)\n\n2. **Pro Tier API Rate Limits** (via tool call `lookup(api_rate_limit_pro)`):\n   - **600 requests/minute**\n   - **50,000 daily token quota**\n   - Up to 5 concurrent persistent websocket connections.";
-        setFinalSynthesizedAnswer(answer);
-        setIsToolRunning(false);
-      }, 900);
-    }, 800);
+    } catch {
+      setFinalSynthesizedAnswer(demoAnswer);
+    } finally {
+      setIsToolRunning(false);
+    }
   };
 
   const executeRagSearch = async () => {

@@ -32,8 +32,8 @@ export function ReasoningLab() {
             <Sparkles className="h-3.5 w-3.5" />
             <span>Module 10: {CURRICULUM_MODULES.find((m) => m.number === 10)?.title}</span>
           </a>
-          <span className="rounded border border-navy/20 bg-daylight px-2 py-0.5 font-mono text-[10px] text-navy/70 uppercase">
-            Full Lab
+          <span className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-600 uppercase">
+            Educational simulation (Lite)
           </span>
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-forge-text sm:text-4xl">

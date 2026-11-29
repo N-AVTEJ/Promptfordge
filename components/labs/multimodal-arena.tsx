@@ -103,32 +103,36 @@ export function MultiModelArenaLab() {
         prompt: promptText,
         model: "gemini-1.5-flash",
         temperature: 0.4,
+        labId: "multimodal",
       }),
     })
       .then(async (res) => {
         const json = await res.json();
         const latencyMs = Math.round(performance.now() - startGemini);
-        if (json.success && json.data?.output) {
+        const resultText = json.data?.text ?? json.data?.output;
+        if (json.success && resultText) {
+          const isDemo = Boolean(json.demoData || json.data?.demoData);
           return {
             provider: "Gemini" as const,
-            model: "gemini-1.5-flash",
-            output: json.data.output,
-            latencyMs: json.data.telemetry?.latencyMs || latencyMs,
-            inputTokens: json.data.telemetry?.inputTokens || 42,
-            outputTokens: json.data.telemetry?.outputTokens || 128,
-            costUsd: json.data.telemetry?.costUsd || 0.00004,
+            model: isDemo ? "gemini-1.5-flash (Demo data)" : "gemini-1.5-flash",
+            output: resultText,
+            latencyMs: json.data.latencyMs ?? json.data.telemetry?.latencyMs ?? latencyMs,
+            inputTokens: json.data.tokensIn ?? json.data.telemetry?.inputTokens ?? 42,
+            outputTokens: json.data.tokensOut ?? json.data.telemetry?.outputTokens ?? 128,
+            costUsd: json.data.costEstimateUsd ?? json.data.telemetry?.costUsd ?? 0.00004,
+            ...(isDemo ? { missingKeyMessage: "Demo data: Live AI calls disabled or budget reached." } : {}),
           };
         } else if (json.error?.code === "MISSING_API_KEY") {
           return {
             provider: "Gemini" as const,
-            model: "gemini-1.5-flash",
+            model: "gemini-1.5-flash (Demo data)",
             output:
-              "[Educational Simulation] Gemini analysis:\nThe architecture indicates a microservices topology fronted by an API gateway. The central cache cluster (Redis) and single write master database represent critical single points of failure. Multimodal token embedding demonstrates high visual detail indexing.",
+              "[Demo data] Gemini analysis:\nThe architecture indicates a microservices topology fronted by an API gateway. The central cache cluster (Redis) and single write master database represent critical single points of failure. Multimodal token embedding demonstrates high visual detail indexing.",
             latencyMs: 380,
             inputTokens: 110,
             outputTokens: 64,
             costUsd: 0.00003,
-            missingKeyMessage: "No server GEMINI_API_KEY configured. Running educational simulation mode.",
+            missingKeyMessage: "Demo data: No server GEMINI_API_KEY configured.",
           };
         } else {
           throw new Error(json.error?.message || "Gemini run failed");
@@ -136,13 +140,14 @@ export function MultiModelArenaLab() {
       })
       .catch(() => ({
         provider: "Gemini" as const,
-        model: "gemini-1.5-flash",
+        model: "gemini-1.5-flash (Demo data)",
         output:
-          "[Educational Simulation] Gemini analysis:\nThe architecture indicates a microservices topology fronted by an API gateway. The central cache cluster (Redis) and single write master database represent critical single points of failure. Multimodal token embedding demonstrates high visual detail indexing.",
+          "[Demo data] Gemini analysis:\nThe architecture indicates a microservices topology fronted by an API gateway. The central cache cluster (Redis) and single write master database represent critical single points of failure. Multimodal token embedding demonstrates high visual detail indexing.",
         latencyMs: 380,
         inputTokens: 110,
         outputTokens: 64,
         costUsd: 0.00003,
+        missingKeyMessage: "Demo data: Provider unavailable.",
       }));
 
     const startOpenAi = performance.now();
@@ -156,32 +161,36 @@ export function MultiModelArenaLab() {
         prompt: promptText,
         model: "gpt-4o-mini",
         temperature: 0.4,
+        labId: "multimodal",
       }),
     })
       .then(async (res) => {
         const json = await res.json();
         const latencyMs = Math.round(performance.now() - startOpenAi);
-        if (json.success && json.data?.output) {
+        const resultText = json.data?.text ?? json.data?.output;
+        if (json.success && resultText) {
+          const isDemo = Boolean(json.demoData || json.data?.demoData);
           return {
             provider: "OpenAI" as const,
-            model: "gpt-4o-mini",
-            output: json.data.output,
-            latencyMs: json.data.telemetry?.latencyMs || latencyMs,
-            inputTokens: json.data.telemetry?.inputTokens || 45,
-            outputTokens: json.data.telemetry?.outputTokens || 135,
-            costUsd: json.data.telemetry?.costUsd || 0.00007,
+            model: isDemo ? "gpt-4o-mini (Demo data)" : "gpt-4o-mini",
+            output: resultText,
+            latencyMs: json.data.latencyMs ?? json.data.telemetry?.latencyMs ?? latencyMs,
+            inputTokens: json.data.tokensIn ?? json.data.telemetry?.inputTokens ?? 45,
+            outputTokens: json.data.tokensOut ?? json.data.telemetry?.outputTokens ?? 135,
+            costUsd: json.data.costEstimateUsd ?? json.data.telemetry?.costUsd ?? 0.00007,
+            ...(isDemo ? { missingKeyMessage: "Demo data: Live AI calls disabled or budget reached." } : {}),
           };
         } else if (json.error?.code === "MISSING_API_KEY") {
           return {
             provider: "OpenAI" as const,
-            model: "gpt-4o-mini",
+            model: "gpt-4o-mini (Demo data)",
             output:
-              "[Educational Simulation] OpenAI analysis:\n1. Key Components: Edge CloudFront CDN -> Application Load Balancer -> Stateless ECS Tasks.\n2. Single Points of Failure: Relational Database Service (Aurora) multi-AZ failover latency and un-sharded session store.\n3. Recommendation: Introduce read replicas and circuit breakers.",
+              "[Demo data] OpenAI analysis:\n1. Key Components: Edge CloudFront CDN -> Application Load Balancer -> Stateless ECS Tasks.\n2. Single Points of Failure: Relational Database Service (Aurora) multi-AZ failover latency and un-sharded session store.\n3. Recommendation: Introduce read replicas and circuit breakers.",
             latencyMs: 440,
             inputTokens: 115,
             outputTokens: 75,
             costUsd: 0.00006,
-            missingKeyMessage: "No server OPENAI_API_KEY configured. Running educational simulation mode.",
+            missingKeyMessage: "Demo data: No server OPENAI_API_KEY configured.",
           };
         } else {
           throw new Error(json.error?.message || "OpenAI run failed");

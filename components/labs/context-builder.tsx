@@ -107,16 +107,23 @@ export function ContextBuilderLab() {
           model: "gemini-1.5-flash",
           temperature: 0.2,
           maxOutputTokens: 600,
+          labId: "context-builder",
         }),
       });
 
       const data = await res.json();
-      if (data.success && data.data?.output) {
-        setBuilderOutput(data.data.output);
+      const resultText = data.data?.text ?? data.data?.output;
+      if (data.success && resultText) {
+        setBuilderOutput(
+          data.demoData || data.data?.demoData
+            ? `[Demo data]\n\n${resultText}`
+            : resultText
+        );
       } else {
         // High fidelity demo fallback
         if (builderMode === "structured") {
           setBuilderOutput(
+            `[Demo data]\n\n` +
             JSON.stringify(
               {
                 eligibleForRefund: false,
@@ -131,13 +138,13 @@ export function ContextBuilderLab() {
           );
         } else {
           setBuilderOutput(
-            "Based strictly on the provided policy, you are NOT eligible for a refund. While standard refunds have a 14-day window, customized software licenses are explicitly non-refundable once license keys are redeemed."
+            "[Demo data]\n\nBased strictly on the provided policy, you are NOT eligible for a refund. While standard refunds have a 14-day window, customized software licenses are explicitly non-refundable once license keys are redeemed."
           );
         }
       }
     } catch {
       setBuilderOutput(
-        "Based strictly on the provided policy, you are NOT eligible for a refund. While standard refunds have a 14-day window, customized software licenses are explicitly non-refundable once license keys are redeemed."
+        "[Demo data]\n\nBased strictly on the provided policy, you are NOT eligible for a refund. While standard refunds have a 14-day window, customized software licenses are explicitly non-refundable once license keys are redeemed."
       );
     } finally {
       setIsBuilderRunning(false);
@@ -150,29 +157,56 @@ export function ContextBuilderLab() {
     setCritique(null);
     setRevisedDraft(null);
 
-    // Phase 1: Initial Answer
-    setTimeout(async () => {
-      const draft =
-        "Optimistic concurrency control assumes transactions rarely conflict, so it lets them proceed without locks and validates for conflicts at commit time. Pessimistic locking assumes conflicts are frequent and locks records before reading or modifying them, preventing concurrent access.";
-      setInitialDraft(draft);
-      setReflectionPhase("critiquing");
+    const callStep = async (prompt: string, fallback: string): Promise<string> => {
+      try {
+        const res = await fetch("/api/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt,
+            model: "gemini-1.5-flash",
+            temperature: 0.3,
+            maxOutputTokens: 500,
+            labId: "reflection",
+          }),
+        });
+        const data = await res.json();
+        const text = data.data?.text ?? data.data?.output;
+        if (data.success && text) {
+          return data.demoData || data.data?.demoData ? `[Demo data]\n${text}` : text;
+        }
+      } catch {
+        // Fallback to pre-recorded demo data
+      }
+      return `[Demo data]\n${fallback}`;
+    };
 
-      // Phase 2: Critique
-      setTimeout(async () => {
-        const crit =
-          "Critique against Technical Rubric:\n1. Missing operational trade-offs: Doesn't mention retry storms under write contention in OCC.\n2. Incomplete locking mechanisms: Doesn't contrast shared (read) vs exclusive (write) locks in 2PL.\n3. Missing distributed context: Omits how distributed deadlocks impact pessimistic systems versus timestamp ordering.";
-        setCritique(crit);
-        setReflectionPhase("revising");
+    const draftFallback =
+      "Optimistic concurrency control assumes transactions rarely conflict, so it lets them proceed without locks and validates for conflicts at commit time. Pessimistic locking assumes conflicts are frequent and locks records before reading or modifying them, preventing concurrent access.";
+    const draft = await callStep(
+      "Explain optimistic concurrency control vs pessimistic locking concisely.",
+      draftFallback
+    );
+    setInitialDraft(draft);
+    setReflectionPhase("critiquing");
 
-        // Phase 3: Revise
-        setTimeout(async () => {
-          const revised =
-            "### Refined Comparative Analysis\n\n**1. Optimistic Concurrency Control (OCC):**\n- **Mechanics**: Read -> Validate -> Write. Uses version timestamps without acquiring locks during read/modify phases.\n- **Trade-offs**: Highest throughput when contention is low. Under high contention, frequent validation failures trigger cascading retry storms, causing CPU spikes and latency tail degradation.\n\n**2. Pessimistic Locking (2PL):**\n- **Mechanics**: Acquires explicit Shared (S) or Exclusive (X) locks before modifying data blocks.\n- **Trade-offs**: Guarantees deterministic serialization without rollbacks. However, lock overhead reduces concurrency, blocks reader threads, and introduces distributed deadlock detection complexities.\n\n**Key Synthesis**: Choose OCC for read-heavy workloads with sparse updates (e.g., e-commerce cart checkouts); choose Pessimistic for high-contention balance transfers where transaction rollback costs exceed locking latency.";
-          setRevisedDraft(revised);
-          setReflectionPhase("done");
-        }, 1200);
-      }, 1200);
-    }, 1000);
+    const critFallback =
+      "Critique against Technical Rubric:\n1. Missing operational trade-offs: Doesn't mention retry storms under write contention in OCC.\n2. Incomplete locking mechanisms: Doesn't contrast shared (read) vs exclusive (write) locks in 2PL.\n3. Missing distributed context: Omits how distributed deadlocks impact pessimistic systems versus timestamp ordering.";
+    const crit = await callStep(
+      `Critique this technical draft for missing trade-offs, locking mechanics, and distributed deadlocks:\n\n${draft}`,
+      critFallback
+    );
+    setCritique(crit);
+    setReflectionPhase("revising");
+
+    const revisedFallback =
+      "### Refined Comparative Analysis\n\n**1. Optimistic Concurrency Control (OCC):**\n- **Mechanics**: Read -> Validate -> Write. Uses version timestamps without acquiring locks during read/modify phases.\n- **Trade-offs**: Highest throughput when contention is low. Under high contention, frequent validation failures trigger cascading retry storms, causing CPU spikes and latency tail degradation.\n\n**2. Pessimistic Locking (2PL):**\n- **Mechanics**: Acquires explicit Shared (S) or Exclusive (X) locks before modifying data blocks.\n- **Trade-offs**: Guarantees deterministic serialization without rollbacks. However, lock overhead reduces concurrency, blocks reader threads, and introduces distributed deadlock detection complexities.\n\n**Key Synthesis**: Choose OCC for read-heavy workloads with sparse updates (e.g., e-commerce cart checkouts); choose Pessimistic for high-contention balance transfers where transaction rollback costs exceed locking latency.";
+    const revised = await callStep(
+      `Revise the draft to address every point in this critique:\n\nDraft:\n${draft}\n\nCritique:\n${crit}`,
+      revisedFallback
+    );
+    setRevisedDraft(revised);
+    setReflectionPhase("done");
   };
 
   const runInteraction = async () => {
@@ -186,17 +220,19 @@ export function ContextBuilderLab() {
             prompt: prompt1,
             model: "gemini-1.5-flash",
             temperature: 0.5,
+            labId: "context-builder",
           }),
         });
         const data = await res.json();
+        const text = data.data?.text ?? data.data?.output;
         setResponse1(
-          data.data?.output ||
-            "Design 1: Redis Cluster Sorted Sets (ZSET) with in-memory persistence.\nDesign 2: Event-driven Kafka ingestion with Cassandra wide-column partitions.\nDesign 3: Hybrid tiered write-buffer with distributed RocksDB local stores."
+          text ||
+            "[Demo data]\n\nDesign 1: Redis Cluster Sorted Sets (ZSET) with in-memory persistence.\nDesign 2: Event-driven Kafka ingestion with Cassandra wide-column partitions.\nDesign 3: Hybrid tiered write-buffer with distributed RocksDB local stores."
         );
         setInteractionStep(2);
       } catch {
         setResponse1(
-          "Design 1: Redis Cluster Sorted Sets (ZSET) with in-memory persistence.\nDesign 2: Event-driven Kafka ingestion with Cassandra wide-column partitions.\nDesign 3: Hybrid tiered write-buffer with distributed RocksDB local stores."
+          "[Demo data]\n\nDesign 1: Redis Cluster Sorted Sets (ZSET) with in-memory persistence.\nDesign 2: Event-driven Kafka ingestion with Cassandra wide-column partitions.\nDesign 3: Hybrid tiered write-buffer with distributed RocksDB local stores."
         );
         setInteractionStep(2);
       } finally {
@@ -211,12 +247,14 @@ export function ContextBuilderLab() {
             prompt: `Previous Architecture:\n${response1}\n\nFollow-up Request:\n${prompt2}`,
             model: "gemini-1.5-flash",
             temperature: 0.4,
+            labId: "context-builder",
           }),
         });
         const data = await res.json();
+        const text = data.data?.text ?? data.data?.output;
         setResponse2(
-          data.data?.output ||
-            "### Network Partition Analysis for Design 1 (Redis Cluster)\nUnder CAP theorem, Redis Cluster chooses CP (Consistency/Partition tolerance) over AP. During cross-region network splits:\n- Partitioned masters cease accepting writes once node quorum fails.\n- Active-Active Fallback: Introduce CRDTs (Conflict-free Replicated Data Types) like PN-Counters or Observed-Remove Sets with vector clocks to support multi-region writes and eventual consistency."
+          text ||
+            "[Demo data]\n\n### Network Partition Analysis for Design 1 (Redis Cluster)\nUnder CAP theorem, Redis Cluster chooses CP (Consistency/Partition tolerance) over AP. During cross-region network splits:\n- Partitioned masters cease accepting writes once node quorum fails.\n- Active-Active Fallback: Introduce CRDTs (Conflict-free Replicated Data Types) like PN-Counters or Observed-Remove Sets with vector clocks to support multi-region writes and eventual consistency."
         );
       } catch {
         setResponse2(
