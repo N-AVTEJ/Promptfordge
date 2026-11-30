@@ -36,6 +36,7 @@ import {
   evaluateResponseLength,
   evaluateTokenUsage,
   parseJudgeResponse,
+  resolveJudgeApiKey,
   selectJudgeModel,
   simulateRubricJudge,
 } from "@/lib/engine/evaluate";
@@ -449,7 +450,7 @@ export async function POST(req: NextRequest) {
         system: shuffledJudge.system,
         model: judgeModel,
         temperature: 0.1, // Low temperature for deterministic scoring
-        apiKey: byokKey,
+        apiKey: resolveJudgeApiKey(judgeModel, byokKey),
         skipRateLimit: true, // Internal judge run
         skipCache: true,
       });

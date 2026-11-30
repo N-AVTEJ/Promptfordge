@@ -12,6 +12,7 @@ import {
   aggregateTechniqueRuns,
   buildShuffledJudgePrompt,
   parseJudgeResponse,
+  resolveJudgeApiKey,
   selectJudgeModel,
   simulateRubricJudge,
   shuffleArray,
@@ -694,6 +695,25 @@ describe("Phase 6: Empirical Technique Comparison Lab Acceptance Tests", () => {
       });
       assert.strictEqual(judgeSingleProvider.model, "gemini-1.5-flash");
       assert.strictEqual(judgeSingleProvider.crossProvider, false);
+    });
+
+    it("does not leak a Gemini BYOK key to an OpenAI cross-provider judge (or vice versa)", () => {
+      assert.strictEqual(
+        resolveJudgeApiKey("gpt-4o-mini", "AIzaSyFakeGeminiKey12345"),
+        undefined
+      );
+      assert.strictEqual(
+        resolveJudgeApiKey("gemini-1.5-flash", "sk-proj-fake-openai-key"),
+        undefined
+      );
+      assert.strictEqual(
+        resolveJudgeApiKey("gpt-4o-mini", "sk-proj-fake-openai-key"),
+        "sk-proj-fake-openai-key"
+      );
+      assert.strictEqual(
+        resolveJudgeApiKey("gemini-1.5-flash", "AIzaSyFakeGeminiKey12345"),
+        "AIzaSyFakeGeminiKey12345"
+      );
     });
   });
 });

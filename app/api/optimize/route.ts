@@ -31,6 +31,7 @@ import {
   RunEvaluation,
   buildShuffledJudgePrompt,
   parseJudgeResponse,
+  resolveJudgeApiKey,
   selectJudgeModel,
   simulateRubricJudge,
 } from "@/lib/engine/evaluate";
@@ -332,7 +333,7 @@ export async function POST(req: NextRequest) {
         system: shuffledJudge.system,
         model: judgeSelection.model,
         temperature: 0.1,
-        apiKey: byokKey,
+        apiKey: resolveJudgeApiKey(judgeSelection.model, byokKey),
         skipRateLimit: true,
       });
       judgeEvaluations = parseJudgeResponse(

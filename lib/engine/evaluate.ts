@@ -1061,3 +1061,23 @@ export function selectJudgeModel(
   }
   return { model: "gemini-1.5-flash", crossProvider: false };
 }
+
+/**
+ * Returns the BYOK key only if it matches the selected judge model's provider,
+ * preventing a Gemini BYOK key from being sent to OpenAI (or vice versa) during
+ * cross-provider judging.
+ */
+export function resolveJudgeApiKey(
+  judgeModel: string,
+  byokKey?: string
+): string | undefined {
+  if (!byokKey || !byokKey.trim()) return undefined;
+  const trimmed = byokKey.trim();
+  const isJudgeOpenAi =
+    judgeModel.toLowerCase().startsWith("gpt-") ||
+    judgeModel.toLowerCase().startsWith("openai");
+  const isOpenAiKey = trimmed.startsWith("sk-");
+  if (isJudgeOpenAi && !isOpenAiKey) return undefined;
+  if (!isJudgeOpenAi && isOpenAiKey) return undefined;
+  return trimmed;
+}
