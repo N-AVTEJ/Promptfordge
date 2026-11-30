@@ -132,7 +132,7 @@ export function MultiModelArenaLab() {
             inputTokens: 110,
             outputTokens: 64,
             costUsd: 0.00003,
-            missingKeyMessage: "Demo data: No server GEMINI_API_KEY configured.",
+            missingKeyMessage: "Demo data: No server Gemini API key configured.",
           };
         } else {
           throw new Error(json.error?.message || "Gemini run failed");
@@ -190,7 +190,7 @@ export function MultiModelArenaLab() {
             inputTokens: 115,
             outputTokens: 75,
             costUsd: 0.00006,
-            missingKeyMessage: "Demo data: No server OPENAI_API_KEY configured.",
+            missingKeyMessage: "Demo data: No server OpenAI API key configured.",
           };
         } else {
           throw new Error(json.error?.message || "OpenAI run failed");
@@ -198,9 +198,9 @@ export function MultiModelArenaLab() {
       })
       .catch(() => ({
         provider: "OpenAI" as const,
-        model: "gpt-4o-mini",
+        model: "gpt-4o-mini (Demo data)",
         output:
-          "[Educational Simulation] OpenAI analysis:\n1. Key Components: Edge CloudFront CDN -> Application Load Balancer -> Stateless ECS Tasks.\n2. Single Points of Failure: Relational Database Service (Aurora) multi-AZ failover latency and un-sharded session store.\n3. Recommendation: Introduce read replicas and circuit breakers.",
+          "[Demo data] OpenAI analysis:\n1. Key Components: Edge CloudFront CDN -> Application Load Balancer -> Stateless ECS Tasks.\n2. Single Points of Failure: Relational Database Service (Aurora) multi-AZ failover latency and un-sharded session store.\n3. Recommendation: Introduce read replicas and circuit breakers.",
         latencyMs: 440,
         inputTokens: 115,
         outputTokens: 75,
@@ -256,7 +256,7 @@ export function MultiModelArenaLab() {
               type="password"
               value={geminiKey}
               onChange={(e) => setGeminiKey(e.target.value)}
-              placeholder="AIzaSy..."
+              placeholder="Enter ephemeral Gemini key..."
               className="mt-1 w-full rounded-lg border border-navy/20 bg-white p-2 font-mono text-xs text-navy focus:outline-none"
             />
           </div>
@@ -266,7 +266,7 @@ export function MultiModelArenaLab() {
               type="password"
               value={openAiKey}
               onChange={(e) => setOpenAiKey(e.target.value)}
-              placeholder="sk-proj-..."
+              placeholder="Enter ephemeral OpenAI key..."
               className="mt-1 w-full rounded-lg border border-navy/20 bg-white p-2 font-mono text-xs text-navy focus:outline-none"
             />
           </div>
