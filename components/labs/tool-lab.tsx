@@ -202,20 +202,42 @@ export function ToolLab() {
 
     scored.sort((a, b) => b.relevance - a.relevance);
     const topChunks = scored.slice(0, 3);
+    setRetrievedChunks(topChunks);
 
-    setTimeout(() => {
-      setRetrievedChunks(topChunks);
+    const demoRagAnswer =
+      `[Demo data]\n\nBased on retrieved document **[${topChunks[0].id}: ${topChunks[0].title}]** (Relevance: ${topChunks[0].relevance}):\n\n` +
+      `1. **Storage Prohibition**: Production encryption keys must NEVER be committed to git repositories, local configuration files, or client-side bundles.\n` +
+      `2. **Mandatory Custody**: All production cryptographic keys must reside in Hardware Security Modules (HSMs) or AWS KMS.\n` +
+      `3. **Access Enforcement**: Access must be strictly governed by least-privilege role-based access control (RBAC).`;
 
-      setTimeout(() => {
-        const answer =
-          `Based on retrieved document **[${topChunks[0].id}: ${topChunks[0].title}]** (Relevance: ${topChunks[0].relevance}):\n\n` +
-          `1. **Storage Prohibition**: Production encryption keys must NEVER be committed to git repositories, local configuration files, or client-side bundles.\n` +
-          `2. **Mandatory Custody**: All production cryptographic keys must reside in Hardware Security Modules (HSMs) or AWS KMS.\n` +
-          `3. **Access Enforcement**: Access must be strictly governed by least-privilege role-based access control (RBAC).`;
-        setRagAnswer(answer);
-        setIsRagRunning(false);
-      }, 800);
-    }, 700);
+    try {
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: `Question: ${ragQuery}\n\nRetrieved Context Chunks:\n${topChunks
+            .map((c) => `[${c.id}: ${c.title} (relevance ${c.relevance})]\n${c.content}`)
+            .join("\n\n")}\n\nAnswer the question citing ONLY the retrieved chunks above.`,
+          system: "You are a RAG grounding assistant. Answer strictly from the provided document chunks and cite their IDs.",
+          model: "gemini-1.5-flash",
+          temperature: 0.2,
+          maxOutputTokens: 500,
+          labId: "tool-lab",
+        }),
+      });
+      const json = await res.json();
+      const resultText = json.data?.text ?? json.data?.output;
+      if (json.success && resultText) {
+        const isDemo = Boolean(json.demoData || json.data?.demoData);
+        setRagAnswer(isDemo ? `[Demo data]\n\n${resultText}` : resultText);
+      } else {
+        setRagAnswer(demoRagAnswer);
+      }
+    } catch {
+      setRagAnswer(demoRagAnswer);
+    } finally {
+      setIsRagRunning(false);
+    }
   };
 
   return (
