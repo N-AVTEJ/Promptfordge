@@ -79,6 +79,12 @@ export function Nav() {
                 Workflow
               </Link>
               <Link
+                href="/arena"
+                className="font-sans text-base text-navy/80 hover:text-navy transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ultramarine rounded-sm"
+              >
+                Red vs Blue
+              </Link>
+              <Link
                 href="/my-prompts"
                 className="font-sans text-base text-navy/80 hover:text-navy transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ultramarine rounded-sm"
               >

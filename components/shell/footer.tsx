@@ -115,6 +115,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/arena"
+                  className="transition-colors hover:text-ultramarine"
+                >
+                  Red vs Blue Arena
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/my-prompts"
                   className="transition-colors hover:text-ultramarine"
                 >

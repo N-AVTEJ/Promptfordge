@@ -17,6 +17,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Academy", href: "/academy" },
   { label: "Labs", href: "/labs" },
   { label: "Workflow", href: "/workflow" },
+  { label: "Red vs Blue", href: "/arena" },
   { label: "My Prompts", href: "/my-prompts" },
 ];
 

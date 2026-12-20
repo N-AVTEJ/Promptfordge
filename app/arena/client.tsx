@@ -64,7 +64,7 @@ export function SecurityArenaClient() {
                 </div>
                 <div>
                   <h1 className="font-sans text-2xl sm:text-3xl font-black tracking-tight text-navy">
-                    Security Arena
+                    Security Arena <span className="text-ultramarine">{"//"} Red vs Blue</span>
                   </h1>
                   <p className="text-sm text-navy/70 mt-1">
                     A safe sandbox for testing prompt attacks and defenses. Pick a level or try breaking the sample assistant below.

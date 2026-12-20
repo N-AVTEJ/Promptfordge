@@ -6999,7 +6999,7 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       {
         "id": "m8-security-arena",
         "route": "/arena",
-        "title": "Prompt Security Arena",
+        "title": "Security Arena (Red vs Blue)",
         "status": "full",
         "loadsTask": "Defend against prompt injection, jailbreaks, and system prompt leakage"
       }
