@@ -771,10 +771,8 @@ export function CompareLab() {
         <h1 className="text-3xl font-extrabold tracking-tight text-forge-text sm:text-4xl">
           Prompting Technique Comparison Lab
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-forge-muted">
-          Compare prompt engineering techniques under controlled empirical conditions across multiple runs.
-          Metrics are computed independently with standard deviations and spread ranges—
-          <span className="font-semibold text-ember-400"> no artificial composite accuracy score</span>.
+        <p className="max-w-3xl text-sm leading-relaxed text-navy/70">
+          Compare different prompting styles side by side on the same task. Pick two or more techniques below and press Run.
         </p>
       </div>
 

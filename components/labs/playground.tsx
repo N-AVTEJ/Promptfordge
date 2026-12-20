@@ -243,9 +243,8 @@ export function PromptPlayground({
             <h1 className="mt-1 font-mono text-2xl font-bold tracking-tight text-forge-text sm:text-3xl">
               Live Prompt Playground
             </h1>
-            <p className="mt-1 text-sm text-forge-muted">
-              Execute prompts across Gemini & OpenAI with automatic LRU caching,
-              per-IP rate limiting, and cost estimation.
+            <p className="mt-1 text-sm text-navy/70">
+              A free-form sandbox to test any prompt with an AI model. Pick a preset or write your own prompt below and press Run.
             </p>
           </div>
 

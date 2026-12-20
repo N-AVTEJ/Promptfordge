@@ -73,10 +73,16 @@ export function Nav() {
                 Labs
               </Link>
               <Link
-                href="/library"
+                href="/workflow"
                 className="font-sans text-base text-navy/80 hover:text-navy transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ultramarine rounded-sm"
               >
-                Library
+                Workflow
+              </Link>
+              <Link
+                href="/my-prompts"
+                className="font-sans text-base text-navy/80 hover:text-navy transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ultramarine rounded-sm"
+              >
+                My Prompts
               </Link>
             </div>
 

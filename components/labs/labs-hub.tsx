@@ -75,11 +75,10 @@ export function LabsHub() {
               <span>Interactive Engineering Laboratories · {totalLabsCount} Labs Across {CURRICULUM_MODULES.length} Modules</span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-navy font-sans">
-              Laboratory Index
+              Labs
             </h1>
             <p className="text-sm sm:text-base text-navy/75 leading-[1.7] max-w-[68ch]">
-              Every curriculum module couples mental models with at least one interactive visualizer.
-              From 6-stage transformer tokenization to adversarial red-teaming and production evaluation pipelines.
+              Hands-on sandboxes where you can test prompts and see what changes. Pick any module below and click Open Lab to try it.
             </p>
           </div>
 

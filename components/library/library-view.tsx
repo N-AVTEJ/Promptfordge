@@ -475,15 +475,11 @@ export function LibraryView() {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-forge-border pb-6">
         <div>
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-ember-400 mb-1">
-            <Bookmark className="h-4 w-4" />
-            <span>Module 5 · Production Prompt Library & Version Control</span>
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-forge-text sm:text-4xl">
-            Prompt Library & Version Timeline
+          <h1 className="text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
+            My Prompts
           </h1>
-          <p className="mt-1 text-sm text-forge-muted max-w-3xl leading-relaxed">
-            Store and version production prompt blueprints. Every save creates an immutable version. Inspect line-by-line diffs between any two versions, track quality metrics across revisions, and restore past versions with non-destructive preservation.
+          <p className="mt-1 text-sm text-navy/70 max-w-3xl leading-relaxed">
+            Prompts you saved. Compare versions or restore an older one.
           </p>
         </div>
 
@@ -517,10 +513,10 @@ export function LibraryView() {
           </Button>
           <Link
             href="/labs/optimize"
-            className="rounded-md border border-cyan-500/40 bg-cyan-950/20 px-3 py-1.5 text-xs font-mono text-cyan-300 hover:bg-cyan-900/30 flex items-center gap-1"
+            className="rounded-md border border-ultramarine/30 bg-ultramarine/10 px-3 py-1.5 text-xs font-mono text-ultramarine hover:bg-ultramarine/20 flex items-center gap-1"
           >
             <Sparkles className="h-3 w-3" />
-            <span>Optimizer Lab →</span>
+            <span>Open Optimizer</span>
           </Link>
         </div>
       </div>

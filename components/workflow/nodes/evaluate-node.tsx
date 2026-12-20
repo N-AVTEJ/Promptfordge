@@ -4,24 +4,18 @@ import React, { memo } from "react";
 import { Handle, Position, NodeProps } from "reactflow";
 import { ShieldCheck, Clock, CheckCircle2 } from "lucide-react";
 import { EvaluateData } from "@/lib/workflow/types";
+import { NodeStatusBadge, NODE_STATUS_CLASSES } from "./node-status";
 
 export const EvaluateNode = memo(function EvaluateNode({
   data,
   isConnectable,
 }: NodeProps<EvaluateData>) {
-  const statusColors = {
-    idle: "border-navy/10 bg-white shadow-sm",
-    running: "border-violet bg-violet/10 ring-1 ring-violet animate-pulse",
-    done: "border-teal/70 bg-teal/10",
-    failed: "border-ultramarine bg-ultramarine/10 ring-1 ring-ultramarine",
-  };
-
   const scores = data.scores;
 
   return (
     <div
-      className={`relative w-88 rounded-xl border p-4 shadow-xl transition-all ${
-        statusColors[data.status] || statusColors.idle
+      className={`relative w-88 rounded-xl border p-4 transition-colors duration-150 ${
+        NODE_STATUS_CLASSES[data.status] || NODE_STATUS_CLASSES.idle
       }`}
     >
       {/* Input Handle */}
@@ -32,35 +26,20 @@ export const EvaluateNode = memo(function EvaluateNode({
         isConnectable={isConnectable}
         data-datatype="text"
         title="Input: candidate text"
-        className="!h-3 !w-3 !rounded-full !border-2 !border-white !bg-violet hover:!scale-125 transition-transform"
+        className="!h-3.5 !w-3.5 !rounded-full !border-2 !border-white !bg-ultramarine hover:!scale-125 transition-transform"
       />
 
       {/* Node Header */}
-      <div className="flex items-center justify-between border-b border-white/[0.08] pb-2.5">
+      <div className="flex items-center justify-between border-b border-navy/10 pb-2.5">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-pink-500/10 text-pink-400">
+          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-rose/25 text-navy">
             <ShieldCheck className="h-3.5 w-3.5" />
           </div>
-          <span className="font-mono text-xs font-semibold text-forge-text">
-            {data.label || "Evaluate (Rubric)"}
+          <span className="font-mono text-xs font-semibold text-navy">
+            {data.label || "Check"}
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
-          <span
-            className={`inline-block h-2 w-2 rounded-full ${
-              data.status === "running"
-                ? "bg-purple-400 animate-ping"
-                : data.status === "done"
-                ? "bg-emerald-400"
-                : data.status === "failed"
-                ? "bg-rose-400"
-                : "bg-forge-muted/40"
-            }`}
-          />
-          <span className="font-mono text-[10px] uppercase tracking-wider text-forge-muted">
-            {data.status}
-          </span>
-        </div>
+        <NodeStatusBadge status={data.status} />
       </div>
 
       {/* Body / Criteria */}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useRef } from "react";
+import React, { useState, useCallback, useRef, useMemo } from "react";
 import Link from "next/link";
 import ReactFlow, {
   Controls,
@@ -13,6 +13,7 @@ import ReactFlow, {
   Edge,
   ReactFlowProvider,
   ReactFlowInstance,
+  Node,
 } from "reactflow";
 import "reactflow/dist/style.css";
 
@@ -20,21 +21,24 @@ import {
   Play,
   RotateCcw,
   Save,
-  FolderOpen,
-  Plus,
+  Undo2,
+  Redo2,
+  LayoutGrid,
   AlertTriangle,
-  Download,
-  Upload,
-  CheckCircle,
+  CheckCircle2,
   Clock,
   Zap,
   DollarSign,
   Layers,
-  Info,
-  Trash2,
+  BookmarkPlus,
+  MessageSquare,
+  Code2,
+  Cpu,
+  ShieldCheck,
+  FileText,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { workflowNodeTypes } from "./nodes";
+import { PulseEdge } from "./pulse-edge";
 import {
   WorkflowNode,
   WorkflowEdge,
@@ -42,6 +46,8 @@ import {
   NodeExecutionStatus,
   WorkflowNodeType,
   EvaluateData,
+  UserInputData,
+  PromptTemplateData,
 } from "@/lib/workflow/types";
 import {
   detectWorkflowCycle,
@@ -51,33 +57,109 @@ import {
 import { STARTER_TEMPLATES, MODULE_WORKFLOW_TEMPLATES } from "@/lib/workflow/templates";
 import { CURRICULUM_MODULES } from "@/content/modules";
 import { getPreloadedTask } from "@/lib/hooks/use-preload-task";
-import {
-  getSavedWorkflows,
-  saveWorkflow,
-  deleteWorkflow,
-  exportWorkflowJson,
-  importWorkflowJson,
-} from "@/lib/storage/workflow";
+import { savePrompt } from "@/lib/storage/library";
+import { useReducedMotion } from "@/lib/motion/use-reduced-motion";
+
+const workflowEdgeTypes = {
+  pulse: PulseEdge,
+};
+
+const PALETTE_ITEMS: {
+  type: WorkflowNodeType;
+  label: string;
+  hint: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badgeClass: string;
+}[] = [
+  { type: "userInput", label: "Input", hint: "Starting text", icon: MessageSquare, badgeClass: "bg-mint/25 text-navy" },
+  { type: "promptTemplate", label: "Prompt", hint: "Fill in {{input}}", icon: Code2, badgeClass: "bg-marigold/25 text-navy" },
+  { type: "llmRun", label: "AI", hint: "Run a model", icon: Cpu, badgeClass: "bg-lilac/35 text-navy" },
+  { type: "evaluate", label: "Check", hint: "Score output", icon: ShieldCheck, badgeClass: "bg-rose/25 text-navy" },
+  { type: "finalOutput", label: "Output", hint: "Final result", icon: FileText, badgeClass: "bg-sky/35 text-navy" },
+];
+
+const QUICK_TEMPLATES: { id: string; label: string }[] = [
+  { id: "template-m4-chain", label: "Chain" },
+  { id: "template-m3-reflection", label: "Reflection" },
+  { id: "template-m7-tool-call", label: "Tool call" },
+];
+
+function createDefaultNode(type: WorkflowNodeType, position: { x: number; y: number }): WorkflowNode {
+  const id = `node-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const defaults: Record<WorkflowNodeType, WorkflowNode["data"]> = {
+    userInput: {
+      label: "Input",
+      status: "idle",
+      inputPrompt: "Write a short summary of prompt chaining.",
+    },
+    promptTemplate: {
+      label: "Prompt",
+      status: "idle",
+      template: "Explain this clearly in 3 bullet points:\n\n{{input}}",
+      variables: ["input"],
+    },
+    llmRun: {
+      label: "AI",
+      status: "idle",
+      model: "gemini-1.5-flash",
+      temperature: 0.7,
+    },
+    evaluate: {
+      label: "Check",
+      status: "idle",
+      referenceCriteria: "Check clarity, relevance, correctness, and format.",
+    },
+    finalOutput: {
+      label: "Output",
+      status: "idle",
+    },
+  };
+  return { id, type, position, data: defaults[type] };
+}
+
+function normalizeEdgesForPulse(edges: Edge[]): Edge[] {
+  return edges.map((e) => ({
+    ...e,
+    type: "pulse",
+    animated: false,
+    style: { stroke: "#2438F0", strokeWidth: 2 },
+  }));
+}
+
+interface Snapshot {
+  nodes: Node<WorkflowNode["data"]>[];
+  edges: Edge[];
+}
 
 export function WorkflowStudio() {
-  const [templates] = useState<WorkflowDefinition[]>(STARTER_TEMPLATES);
-  const [currentTemplateId, setCurrentTemplateId] = useState<string>(
-    STARTER_TEMPLATES[0].id
-  );
+  const prefersReduced = useReducedMotion();
+  const initialTemplate =
+    MODULE_WORKFLOW_TEMPLATES["template-m4-chain"] || STARTER_TEMPLATES[0];
 
-  // Workflow state
+  const [currentTemplateId, setCurrentTemplateId] = useState<string>(initialTemplate.id);
   const [nodes, setNodes, onNodesChange] = useNodesState<WorkflowNode["data"]>(
-    STARTER_TEMPLATES[0].nodes
+    initialTemplate.nodes
   );
   const [edges, setEdges, onEdgesChange] = useEdgesState(
-    STARTER_TEMPLATES[0].edges
+    normalizeEdgesForPulse(initialTemplate.edges)
   );
 
-  const [rfInstance, setRfInstance] = useState<ReactFlowInstance | null>(null);
+  // Undo / Redo history
+  const [history, setHistory] = useState<Snapshot[]>([
+    {
+      nodes: JSON.parse(JSON.stringify(initialTemplate.nodes)),
+      edges: JSON.parse(JSON.stringify(normalizeEdgesForPulse(initialTemplate.edges))),
+    },
+  ]);
+  const [historyIndex, setHistoryIndex] = useState(0);
 
-  // Execution states
+  const [rfInstance, setRfInstance] = useState<ReactFlowInstance | null>(null);
+  const reactFlowWrapper = useRef<HTMLDivElement>(null);
+
+  const [isConnecting, setIsConnecting] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
-  const [cycleError, setCycleError] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [savedPromptNotice, setSavedPromptNotice] = useState<string | null>(null);
   const [executionSummary, setExecutionSummary] = useState<{
     latencyMs: number;
     tokens: number;
@@ -85,22 +167,38 @@ export function WorkflowStudio() {
     nodeCount: number;
   } | null>(null);
 
-  // Storage / Saved workflows modal states
-  const [savedWorkflows, setSavedWorkflows] = useState<WorkflowDefinition[]>([]);
-  const [showSavedModal, setShowSavedModal] = useState(false);
-  const [showSaveAsModal, setShowSaveAsModal] = useState(false);
-  const [newWorkflowName, setNewWorkflowName] = useState("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const pushSnapshot = useCallback(
+    (nextNodes: Node<WorkflowNode["data"]>[], nextEdges: Edge[]) => {
+      const snap: Snapshot = {
+        nodes: JSON.parse(JSON.stringify(nextNodes)),
+        edges: JSON.parse(JSON.stringify(nextEdges)),
+      };
+      setHistory((prev) => [...prev.slice(0, historyIndex + 1), snap].slice(-30));
+      setHistoryIndex((prev) => Math.min(prev + 1, 29));
+    },
+    [historyIndex]
+  );
 
-  // Load saved workflows on mount & check preloaded task
+  const handleUndo = useCallback(() => {
+    if (historyIndex <= 0) return;
+    const prev = history[historyIndex - 1];
+    setNodes(JSON.parse(JSON.stringify(prev.nodes)));
+    setEdges(JSON.parse(JSON.stringify(prev.edges)));
+    setHistoryIndex(historyIndex - 1);
+    setErrorMessage(null);
+  }, [history, historyIndex, setNodes, setEdges]);
+
+  const handleRedo = useCallback(() => {
+    if (historyIndex >= history.length - 1) return;
+    const next = history[historyIndex + 1];
+    setNodes(JSON.parse(JSON.stringify(next.nodes)));
+    setEdges(JSON.parse(JSON.stringify(next.edges)));
+    setHistoryIndex(historyIndex + 1);
+    setErrorMessage(null);
+  }, [history, historyIndex, setNodes, setEdges]);
+
+  // Preloaded task from Academy "Practice this"
   React.useEffect(() => {
-    try {
-      const list = getSavedWorkflows();
-      setSavedWorkflows(list);
-    } catch {
-      // Safe fallback
-    }
-
     const preloaded = getPreloadedTask();
     if (preloaded) {
       setNodes((nds) =>
@@ -113,39 +211,49 @@ export function WorkflowStudio() {
     }
   }, [setNodes]);
 
-  // Handle template selection
+  // Select a template or Blank canvas
   const handleSelectTemplate = useCallback(
     (templateId: string) => {
-      const moduleTemplate = Object.values(MODULE_WORKFLOW_TEMPLATES).find((t) => t.id === templateId);
-      const target =
-        moduleTemplate ||
-        savedWorkflows.find((t) => t.id === templateId) ||
-        templates.find((t) => t.id === templateId);
+      setErrorMessage(null);
+      setExecutionSummary(null);
+
+      if (templateId === "blank") {
+        setCurrentTemplateId("blank");
+        setNodes([]);
+        setEdges([]);
+        pushSnapshot([], []);
+        return;
+      }
+
+      const moduleTemplate = Object.values(MODULE_WORKFLOW_TEMPLATES).find(
+        (t) => t.id === templateId
+      );
+      const target: WorkflowDefinition | undefined =
+        moduleTemplate || STARTER_TEMPLATES.find((t) => t.id === templateId);
 
       if (!target) return;
       setCurrentTemplateId(templateId);
-      setCycleError(null);
-      setExecutionSummary(null);
 
-      // Deep clone nodes and edges to avoid mutations
-      const clonedNodes = JSON.parse(JSON.stringify(target.nodes));
-      const clonedEdges = JSON.parse(JSON.stringify(target.edges));
-
-      // Reset node status to idle
-      clonedNodes.forEach((n: WorkflowNode) => {
+      const clonedNodes: WorkflowNode[] = JSON.parse(JSON.stringify(target.nodes));
+      clonedNodes.forEach((n) => {
         n.data.status = "idle";
         n.data.output = undefined;
         n.data.error = undefined;
       });
+      const clonedEdges = normalizeEdgesForPulse(JSON.parse(JSON.stringify(target.edges)));
 
       setNodes(clonedNodes);
       setEdges(clonedEdges);
-      setTimeout(() => rfInstance?.fitView({ padding: 0.2 }), 50);
+      pushSnapshot(clonedNodes, clonedEdges);
+      setTimeout(
+        () => rfInstance?.fitView({ padding: 0.2, duration: prefersReduced ? 0 : 220 }),
+        50
+      );
     },
-    [templates, savedWorkflows, setNodes, setEdges, rfInstance]
+    [setNodes, setEdges, pushSnapshot, rfInstance, prefersReduced]
   );
 
-  // Connection validation callback (React Flow isValidConnection)
+  // Connection validation
   const isValidConnection = useCallback(
     (connection: Connection) => {
       if (!connection.source || !connection.target) return false;
@@ -162,576 +270,498 @@ export function WorkflowStudio() {
     [nodes]
   );
 
-  // Handle adding new connection
   const onConnect = useCallback(
     (connection: Connection) => {
-      setCycleError(null);
+      setErrorMessage(null);
       const newEdge: Edge = {
         ...connection,
         id: `e-${connection.source}-${connection.target}-${Date.now()}`,
+        type: "pulse",
         animated: false,
-        style: { stroke: "var(--teal)", strokeWidth: 2 },
+        style: { stroke: "#2438F0", strokeWidth: 2 },
       } as Edge;
-      setEdges((eds) => addEdge(newEdge, eds));
+      setEdges((eds) => {
+        const updated = addEdge(newEdge, eds);
+        pushSnapshot(nodes, updated);
+        return updated;
+      });
     },
-    [setEdges]
+    [setEdges, nodes, pushSnapshot]
   );
 
-  // Add node dynamically
-  const handleAddNode = useCallback(
+  // Add node at viewport center (click)
+  const handleAddNodeAtCenter = useCallback(
     (type: WorkflowNodeType) => {
-      const id = `node-${Date.now()}`;
-      const basePositions = {
-        userInput: { x: 100, y: 150 },
-        promptTemplate: { x: 420, y: 150 },
-        llmRun: { x: 740, y: 150 },
-        evaluate: { x: 1060, y: 150 },
-        finalOutput: { x: 1380, y: 150 },
-      };
-
-      const defaultData: Record<WorkflowNodeType, WorkflowNode["data"]> = {
-        userInput: {
-          label: "User Input",
-          status: "idle",
-          inputPrompt: "Enter your prompt query here...",
-        },
-        promptTemplate: {
-          label: "Prompt Template",
-          status: "idle",
-          template: "System directive: {{input}}",
-          variables: ["input"],
-        },
-        llmRun: {
-          label: "LLM Run",
-          status: "idle",
-          model: "gemini-1.5-flash",
-          temperature: 0.7,
-        },
-        evaluate: {
-          label: "Evaluate (Rubric)",
-          status: "idle",
-          referenceCriteria: "Evaluate clarity, relevance, correctness, and constraints",
-        },
-        finalOutput: {
-          label: "Final Output",
-          status: "idle",
-        },
-      };
-
-      const offset = (nodes.length % 5) * 30;
-      const newNode: WorkflowNode = {
-        id,
-        type,
-        position: {
-          x: basePositions[type].x + offset,
-          y: basePositions[type].y + offset,
-        },
-        data: defaultData[type],
-      };
-
-      setNodes((nds) => [...nds, newNode]);
+      let position = { x: 180 + (nodes.length % 4) * 40, y: 180 + (nodes.length % 3) * 40 };
+      if (rfInstance && reactFlowWrapper.current) {
+        const rect = reactFlowWrapper.current.getBoundingClientRect();
+        position = rfInstance.screenToFlowPosition({
+          x: rect.left + rect.width / 2 - 140,
+          y: rect.top + rect.height / 2 - 60,
+        });
+      }
+      const newNode = createDefaultNode(type, position);
+      const nextNodes = [...nodes, newNode];
+      setNodes(nextNodes);
+      pushSnapshot(nextNodes, edges);
     },
-    [nodes.length, setNodes]
+    [rfInstance, nodes, edges, setNodes, pushSnapshot]
   );
+
+  // Drag and drop from palette
+  const onDragOver = useCallback((event: React.DragEvent) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+  }, []);
+
+  const onDrop = useCallback(
+    (event: React.DragEvent) => {
+      event.preventDefault();
+      const type = event.dataTransfer.getData("application/reactflow") as WorkflowNodeType;
+      if (!type || !rfInstance) return;
+
+      const position = rfInstance.screenToFlowPosition({
+        x: event.clientX,
+        y: event.clientY,
+      });
+      const newNode = createDefaultNode(type, position);
+      const nextNodes = [...nodes, newNode];
+      setNodes(nextNodes);
+      pushSnapshot(nextNodes, edges);
+    },
+    [rfInstance, nodes, edges, setNodes, pushSnapshot]
+  );
+
+  // Auto-layout left-to-right by topological depth
+  const handleAutoLayout = useCallback(() => {
+    if (nodes.length === 0) return;
+    const depth = new Map<string, number>();
+    nodes.forEach((n) => depth.set(n.id, 0));
+
+    for (let i = 0; i < nodes.length; i++) {
+      edges.forEach((e) => {
+        const dSrc = depth.get(e.source) ?? 0;
+        const dTgt = depth.get(e.target) ?? 0;
+        if (dTgt <= dSrc) {
+          depth.set(e.target, dSrc + 1);
+        }
+      });
+    }
+
+    const rowCounts = new Map<number, number>();
+    const arranged = nodes.map((n) => {
+      const col = depth.get(n.id) ?? 0;
+      const row = rowCounts.get(col) ?? 0;
+      rowCounts.set(col, row + 1);
+      return {
+        ...n,
+        position: { x: 60 + col * 380, y: 100 + row * 260 },
+      };
+    });
+
+    setNodes(arranged);
+    pushSnapshot(arranged, edges);
+    setTimeout(
+      () => rfInstance?.fitView({ padding: 0.2, duration: prefersReduced ? 0 : 250 }),
+      40
+    );
+  }, [nodes, edges, setNodes, pushSnapshot, rfInstance, prefersReduced]);
+
+  // Save to My Prompts
+  const handleSaveToMyPrompts = useCallback(() => {
+    const inputNode = nodes.find((n) => n.type === "userInput");
+    const templateNode = nodes.find((n) => n.type === "promptTemplate");
+    const outputNode = nodes.find((n) => n.type === "finalOutput");
+
+    const promptBody =
+      (templateNode?.data as PromptTemplateData | undefined)?.template ||
+      (inputNode?.data as UserInputData | undefined)?.inputPrompt ||
+      "Workflow pipeline";
+    const outputText = outputNode?.data?.output ? `\n\n---\nLatest Output:\n${outputNode.data.output}` : "";
+
+    savePrompt({
+      title: `Workflow: ${currentTemplateId === "blank" ? "Custom Pipeline" : currentTemplateId.replace("template-", "")}`,
+      content: `${promptBody}${outputText}`,
+      tags: ["workflow"],
+      notes: `Saved from Workflow Builder (${nodes.length} boxes).`,
+    });
+
+    setSavedPromptNotice("Saved to My Prompts.");
+    setTimeout(() => setSavedPromptNotice(null), 4000);
+  }, [nodes, currentTemplateId]);
 
   // Execute workflow
   const handleRunWorkflow = useCallback(async () => {
     if (isRunning) return;
-    setCycleError(null);
+    if (nodes.length === 0) {
+      setErrorMessage("Add at least one box before running.");
+      return;
+    }
+    setErrorMessage(null);
 
-    // CRITICAL REQUIREMENT: Reject cyclic graph before ANY execution engine call!
-    const cycleCheck = detectWorkflowCycle(
-      nodes as WorkflowNode[],
-      edges as WorkflowEdge[]
-    );
-
+    const cycleCheck = detectWorkflowCycle(nodes as WorkflowNode[], edges as WorkflowEdge[]);
     if (cycleCheck.hasCycle) {
-      setCycleError(
-        cycleCheck.errorMessage ||
-          "Workflow contains a cyclic dependency. Directed acyclic graph (DAG) required."
+      setErrorMessage(
+        "You cannot connect a box back to an earlier box. Remove the loop to run."
       );
       return;
     }
 
     setIsRunning(true);
-
-    // Set all nodes to idle initially, clear outputs
     setNodes((nds) =>
       nds.map((n) => ({
         ...n,
-        data: {
-          ...n.data,
-          status: "idle" as NodeExecutionStatus,
-          error: undefined,
-        },
+        data: { ...n.data, status: "idle" as NodeExecutionStatus, error: undefined },
       }))
     );
 
-    // Animate all edges
     setEdges((eds) =>
       eds.map((e) => ({
         ...e,
-        animated: true,
-        style: { stroke: "var(--coral)", strokeWidth: 2.5 },
+        type: "pulse",
+        animated: !prefersReduced,
+        style: { stroke: "#2438F0", strokeWidth: 2.5 },
       }))
     );
 
     try {
-      const result = await executeWorkflow(
-        nodes as WorkflowNode[],
-        edges as WorkflowEdge[],
-        {
-          callbacks: {
-            onNodeStart: (nodeId) => {
-              setNodes((nds) =>
-                nds.map((n) =>
-                  n.id === nodeId
-                    ? {
-                        ...n,
-                        data: { ...n.data, status: "running" as NodeExecutionStatus },
-                      }
-                    : n
-                )
-              );
-            },
-            onNodeComplete: (nodeId, output, metrics, scores) => {
-              setNodes((nds) =>
-                nds.map((n) =>
-                  n.id === nodeId
-                    ? {
-                        ...n,
-                        data: {
-                          ...n.data,
-                          status: "done" as NodeExecutionStatus,
-                          output,
-                          metrics,
-                          scores:
-                            scores ||
-                            ("scores" in n.data
-                              ? (n.data as EvaluateData).scores
-                              : undefined),
-                        },
-                      }
-                    : n
-                )
-              );
-            },
-            onNodeError: (nodeId, err) => {
-              setNodes((nds) =>
-                nds.map((n) =>
-                  n.id === nodeId
-                    ? {
-                        ...n,
-                        data: {
-                          ...n.data,
-                          status: "failed" as NodeExecutionStatus,
-                          error: err,
-                        },
-                      }
-                    : n
-                )
-              );
-            },
+      const result = await executeWorkflow(nodes as WorkflowNode[], edges as WorkflowEdge[], {
+        callbacks: {
+          onNodeStart: (nodeId) => {
+            setNodes((nds) =>
+              nds.map((n) =>
+                n.id === nodeId
+                  ? { ...n, data: { ...n.data, status: "running" as NodeExecutionStatus } }
+                  : n
+              )
+            );
           },
-        }
-      );
+          onNodeComplete: (nodeId, output, metrics, scores) => {
+            setNodes((nds) =>
+              nds.map((n) =>
+                n.id === nodeId
+                  ? {
+                      ...n,
+                      data: {
+                        ...n.data,
+                        status: "done" as NodeExecutionStatus,
+                        output,
+                        metrics,
+                        scores:
+                          scores ||
+                          ("scores" in n.data ? (n.data as EvaluateData).scores : undefined),
+                      },
+                    }
+                  : n
+              )
+            );
+          },
+          onNodeError: (nodeId, err) => {
+            const plainErr = err.toLowerCase().includes("empty")
+              ? "This box needs an input."
+              : err;
+            setNodes((nds) =>
+              nds.map((n) =>
+                n.id === nodeId
+                  ? { ...n, data: { ...n.data, status: "failed" as NodeExecutionStatus, error: plainErr } }
+                  : n
+              )
+            );
+          },
+        },
+      });
 
-      if (!result.success && result.error) {
-        setCycleError(result.error);
+      if (!result.success) {
+        const msg = result.error || "Something went wrong while running this workflow.";
+        setErrorMessage(
+          msg.toLowerCase().includes("empty") ? "This box needs an input." : msg
+        );
       } else {
         setExecutionSummary({
           latencyMs: result.totalLatencyMs,
           tokens: result.totalTokens,
           costUsd: result.totalCostUsd,
-          nodeCount: result.executedNodeIds.length,
+          nodeCount: nodes.length,
         });
       }
     } catch (err: unknown) {
-      setCycleError(
-        err instanceof Error ? err.message : "Workflow execution failed."
+      setErrorMessage(
+        err instanceof Error ? err.message : "Could not run this workflow."
       );
     } finally {
       setIsRunning(false);
-      // Restore static edges
       setEdges((eds) =>
         eds.map((e) => ({
           ...e,
+          type: "pulse",
           animated: false,
-          style: { stroke: "var(--teal)", strokeWidth: 2 },
+          style: { stroke: "#2438F0", strokeWidth: 2 },
         }))
       );
     }
-  }, [isRunning, nodes, edges, setNodes, setEdges]);
+  }, [isRunning, nodes, edges, prefersReduced, setNodes, setEdges]);
 
-  // Keyboard shortcut listener for Cmd/Ctrl+Enter
+  // Keyboard shortcuts: Cmd/Ctrl+Enter runs, Cmd/Ctrl+Z undo, Cmd/Ctrl+Shift+Z redo
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditingText =
+        target && (target.tagName === "TEXTAREA" || target.tagName === "INPUT");
+
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
-        if (!isRunning) {
-          handleRunWorkflow();
+        if (!isRunning) handleRunWorkflow();
+        return;
+      }
+
+      if (!isEditingText && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          handleRedo();
+        } else {
+          handleUndo();
         }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isRunning, handleRunWorkflow]);
+  }, [isRunning, handleRunWorkflow, handleUndo, handleRedo]);
 
-  // Save current workflow
-  const handleSaveCurrentWorkflow = useCallback(() => {
-    if (!newWorkflowName.trim()) return;
-
-    const newDef: WorkflowDefinition = {
-      id: `wf-${Date.now()}`,
-      name: newWorkflowName.trim(),
-      description: `Custom workflow with ${nodes.length} nodes and ${edges.length} edges`,
-      nodes: nodes as WorkflowNode[],
-      edges: edges as WorkflowEdge[],
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
-
-    const updatedList = saveWorkflow(newDef);
-    setSavedWorkflows(updatedList);
-    setCurrentTemplateId(newDef.id);
-    setShowSaveAsModal(false);
-    setNewWorkflowName("");
-  }, [newWorkflowName, nodes, edges]);
-
-  // Delete saved workflow
-  const handleDeleteWorkflow = useCallback((id: string) => {
-    const updatedList = deleteWorkflow(id);
-    setSavedWorkflows(updatedList);
-  }, []);
-
-  // Export JSON
-  const handleExportJson = useCallback(() => {
-    const currentDef: WorkflowDefinition = {
-      id: currentTemplateId,
-      name: "PromptForge Workflow Export",
-      description: "Exported visual pipeline definition",
-      nodes: nodes as WorkflowNode[],
-      edges: edges as WorkflowEdge[],
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
-    const jsonStr = exportWorkflowJson(currentDef);
-    const blob = new Blob([jsonStr], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `workflow-${Date.now()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [currentTemplateId, nodes, edges]);
-
-  // Import JSON
-  const handleImportFile = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        try {
-          const content = event.target?.result as string;
-          const imported = importWorkflowJson(content);
-          const updated = saveWorkflow(imported);
-          setSavedWorkflows(updated);
-          handleSelectTemplate(imported.id);
-        } catch (err: unknown) {
-          alert(
-            err instanceof Error
-              ? err.message
-              : "Failed to parse imported workflow file."
-          );
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = "";
-    },
-    [handleSelectTemplate]
-  );
+  const mod4 = useMemo(() => CURRICULUM_MODULES.find((m) => m.number === 4), []);
 
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col bg-daylight text-navy">
-      {/* Top Toolbar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-navy/10 bg-white/95 px-4 py-2.5 backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ultramarine/10 text-ultramarine border border-ultramarine/30">
+      {/* Header & Starter Templates */}
+      <header className="border-b border-navy/10 bg-white px-4 sm:px-6 py-3 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-ultramarine/10 text-ultramarine border border-ultramarine/20">
               <Layers className="h-4 w-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-mono text-sm font-bold text-forge-text">
-                  Workflow Builder
-                </h1>
-                <Link
-                  href="/academy/mod-04"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-ultramarine/30 bg-ultramarine/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-ultramarine hover:bg-ultramarine/20 transition-colors"
-                >
-                  <span>Module 04: {CURRICULUM_MODULES.find((m) => m.number === 4)?.title}</span>
-                </Link>
-                <Badge variant="outline" className="border-navy/20 font-mono text-[10px] text-navy/70">
-                  Full Lab
-                </Badge>
+                <h1 className="font-sans text-lg font-bold text-navy">Workflow Builder</h1>
+                {mod4 && (
+                  <Link
+                    href={`/academy/${mod4.id}`}
+                    className="rounded-full border border-ultramarine/25 bg-ultramarine/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-ultramarine hover:bg-ultramarine/20 transition-colors"
+                  >
+                    Module {mod4.number}
+                  </Link>
+                )}
               </div>
-              <p className="text-[11px] text-forge-muted hidden sm:block">
-                Visual prompt chains with typed handles and topological DAG execution.
+              <p className="text-xs sm:text-sm text-navy/70">
+                Drag boxes. Connect them. Press Run.
               </p>
             </div>
           </div>
+
+          {/* Template Buttons + Controls */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-xl border border-navy/10 bg-daylight p-1">
+              {QUICK_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => handleSelectTemplate(tpl.id)}
+                  className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                    currentTemplateId === tpl.id
+                      ? "bg-white text-ultramarine shadow-xs"
+                      : "text-navy/70 hover:text-navy"
+                  }`}
+                >
+                  {tpl.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => handleSelectTemplate("blank")}
+                className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                  currentTemplateId === "blank"
+                    ? "bg-white text-ultramarine shadow-xs"
+                    : "text-navy/70 hover:text-navy"
+                }`}
+              >
+                Blank
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleUndo}
+              disabled={historyIndex <= 0}
+              className="rounded-lg border border-navy/10 bg-white p-2 text-navy/70 hover:text-navy disabled:opacity-35 transition-colors"
+              title="Undo (Ctrl+Z)"
+              aria-label="Undo"
+            >
+              <Undo2 className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleRedo}
+              disabled={historyIndex >= history.length - 1}
+              className="rounded-lg border border-navy/10 bg-white p-2 text-navy/70 hover:text-navy disabled:opacity-35 transition-colors"
+              title="Redo (Ctrl+Shift+Z)"
+              aria-label="Redo"
+            >
+              <Redo2 className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleAutoLayout}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-navy/10 bg-white px-3 py-1.5 text-xs font-semibold text-navy hover:bg-daylight transition-colors"
+              title="Auto-arrange boxes"
+            >
+              <LayoutGrid className="h-3.5 w-3.5 text-ultramarine" />
+              <span className="hidden sm:inline">Auto-layout</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveToMyPrompts}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-navy/10 bg-white px-3 py-1.5 text-xs font-semibold text-navy hover:bg-daylight transition-colors"
+            >
+              <BookmarkPlus className="h-3.5 w-3.5 text-ultramarine" />
+              <span className="hidden md:inline">Save to My Prompts</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectTemplate(currentTemplateId)}
+              className="inline-flex items-center gap-1 rounded-lg border border-navy/10 bg-white px-2.5 py-1.5 text-xs font-semibold text-navy/70 hover:text-navy transition-colors"
+              title="Reset"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleRunWorkflow}
+              disabled={isRunning}
+              className="inline-flex items-center gap-2 rounded-xl bg-ultramarine px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-ultramarine/90 disabled:opacity-60 transition-colors"
+            >
+              <Play className="h-3.5 w-3.5" />
+              <span>{isRunning ? "Running..." : "Run"}</span>
+            </button>
+          </div>
         </div>
 
-        {/* Center: Template Switcher & Add Node Dropdown */}
-        <div className="flex items-center gap-2">
-          {/* Module-Grouped Starter Template Selector */}
-          <div className="flex items-center gap-1.5 rounded-lg border border-navy/10 bg-white px-2.5 py-1">
-            <span className="text-[10px] font-mono text-navy/70 uppercase">
-              Template:
-            </span>
+        {/* 5-Box Node Palette */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[11px] font-semibold text-navy/60">Boxes:</span>
+            {PALETTE_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.type}
+                  type="button"
+                  draggable
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData("application/reactflow", item.type);
+                    e.dataTransfer.effectAllowed = "move";
+                  }}
+                  onClick={() => handleAddNodeAtCenter(item.type)}
+                  className="inline-flex items-center gap-2 rounded-lg border border-navy/15 bg-daylight px-3 py-1.5 text-xs font-semibold text-navy hover:border-ultramarine/40 hover:bg-white transition-colors cursor-grab active:cursor-grabbing"
+                  title={`Drag or click to add ${item.label}`}
+                >
+                  <span className={`flex h-5 w-5 items-center justify-center rounded ${item.badgeClass}`}>
+                    <Icon className="h-3 w-3" />
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="hidden lg:flex items-center gap-2 text-[11px] font-mono text-navy/55">
+            <span>More templates:</span>
             <select
               value={currentTemplateId}
               onChange={(e) => handleSelectTemplate(e.target.value)}
-              className="bg-transparent font-mono text-xs text-navy focus:outline-none cursor-pointer"
+              aria-label="More workflow templates"
+              className="rounded-lg border border-navy/15 bg-daylight px-2 py-1 text-xs text-navy focus:outline-none"
             >
-              <optgroup label={`Module 04: ${CURRICULUM_MODULES.find((m) => m.number === 4)?.title} (${CURRICULUM_MODULES.find((m) => m.number === 4)?.tags?.slice(0, 2).join(", ")})`}>
-                <option value="template-m4-chain" className="bg-white text-navy">
-                  M04 [Tags: {CURRICULUM_MODULES.find((m) => m.number === 4)?.tags?.join(", ")}]: Linear Prompt Chain with Variables
-                </option>
-              </optgroup>
-              <optgroup label={`Module 03: ${CURRICULUM_MODULES.find((m) => m.number === 3)?.title} (${CURRICULUM_MODULES.find((m) => m.number === 3)?.tags?.slice(0, 2).join(", ")})`}>
-                <option value="template-m3-reflection" className="bg-white text-navy">
-                  M03 [Tags: {CURRICULUM_MODULES.find((m) => m.number === 3)?.tags?.join(", ")}]: Reflection & Critique Loop
-                </option>
-              </optgroup>
-              <optgroup label={`Module 07: ${CURRICULUM_MODULES.find((m) => m.number === 7)?.title} (${CURRICULUM_MODULES.find((m) => m.number === 7)?.tags?.slice(0, 2).join(", ")})`}>
-                <option value="template-m7-tool-call" className="bg-white text-navy">
-                  M07 [Tags: {CURRICULUM_MODULES.find((m) => m.number === 7)?.tags?.join(", ")}]: Tool-Augmented Function Call
-                </option>
-              </optgroup>
-              <optgroup label={`Module 11: ${CURRICULUM_MODULES.find((m) => m.number === 11)?.title} (${CURRICULUM_MODULES.find((m) => m.number === 11)?.tags?.slice(0, 2).join(", ")})`}>
-                <option value="template-m11-agent-loop" className="bg-white text-navy">
-                  M11 [Tags: {CURRICULUM_MODULES.find((m) => m.number === 11)?.tags?.join(", ")}]: Autonomous Agent Loop
-                </option>
-              </optgroup>
-              <optgroup label={`Module 12: ${CURRICULUM_MODULES.find((m) => m.number === 12)?.title} (${CURRICULUM_MODULES.find((m) => m.number === 12)?.tags?.slice(0, 2).join(", ")})`}>
-                <option value="template-m12-regression" className="bg-white text-navy">
-                  M12 [Tags: {CURRICULUM_MODULES.find((m) => m.number === 12)?.tags?.join(", ")}]: Production Regression Test Matrix
-                </option>
-              </optgroup>
-              <optgroup label="Baseline DAG Templates">
-                {STARTER_TEMPLATES.map((t) => (
-                  <option key={t.id} value={t.id} className="bg-white text-navy">
-                    {t.name}
-                  </option>
-                ))}
-              </optgroup>
-              {savedWorkflows.filter((w) => !w.isTemplate).length > 0 && (
-                <optgroup label="My Saved Workflows">
-                  {savedWorkflows
-                    .filter((w) => !w.isTemplate)
-                    .map((w) => (
-                      <option key={w.id} value={w.id} className="bg-white text-navy">
-                        {w.name}
-                      </option>
-                    ))}
-                </optgroup>
-              )}
+              <option value="template-m4-chain">M04: Chain</option>
+              <option value="template-m3-reflection">M03: Reflection</option>
+              <option value="template-m7-tool-call">M07: Tool call</option>
+              <option value="template-m11-agent-loop">M11: Agent loop</option>
+              <option value="template-m12-regression">M12: Regression check</option>
+              {currentTemplateId === "blank" && <option value="blank">Blank canvas</option>}
             </select>
           </div>
-
-          {/* Add Node Menu */}
-          <div className="relative group">
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-lg border border-navy/10 bg-white px-3 py-1.5 text-xs font-mono text-navy hover:bg-daylight transition-colors"
-            >
-              <Plus className="h-3.5 w-3.5 text-teal" />
-              <span>Add Node</span>
-            </button>
-            <div className="absolute left-0 top-full z-50 mt-1 hidden w-44 rounded-lg border border-navy/10 bg-white p-1 shadow-sm group-hover:block">
-              <button
-                type="button"
-                onClick={() => handleAddNode("userInput")}
-                className="w-full text-left px-2.5 py-1.5 text-xs font-mono text-teal hover:bg-daylight rounded"
-              >
-                + User Input
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddNode("promptTemplate")}
-                className="w-full text-left px-2.5 py-1.5 text-xs font-mono text-ultramarine hover:bg-daylight rounded"
-              >
-                + Prompt Template
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddNode("llmRun")}
-                className="w-full text-left px-2.5 py-1.5 text-xs font-mono text-violet hover:bg-daylight rounded"
-              >
-                + LLM Run
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddNode("evaluate")}
-                className="w-full text-left px-2.5 py-1.5 text-xs font-mono text-ultramarine hover:bg-daylight rounded"
-              >
-                + Evaluate
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddNode("finalOutput")}
-                className="w-full text-left px-2.5 py-1.5 text-xs font-mono text-teal hover:bg-daylight rounded"
-              >
-                + Final Output
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Actions (Run, Save, Reset, Import/Export) */}
-        <div className="flex items-center gap-2">
-          {/* Save Button */}
-          <button
-            type="button"
-            onClick={() => setShowSaveAsModal(true)}
-            className="flex items-center gap-1.5 rounded-lg border border-navy/10 bg-white px-2.5 py-1.5 text-xs font-mono text-navy hover:bg-daylight transition-colors"
-            title="Save workflow to localStorage"
-          >
-            <Save className="h-3.5 w-3.5 text-ultramarine" />
-            <span className="hidden md:inline">Save</span>
-          </button>
-
-          {/* Manage Saved Button */}
-          <button
-            type="button"
-            onClick={() => setShowSavedModal(true)}
-            className="flex items-center gap-1.5 rounded-lg border border-navy/10 bg-white px-2.5 py-1.5 text-xs font-mono text-navy hover:bg-daylight transition-colors"
-            title="Manage saved workflows"
-          >
-            <FolderOpen className="h-3.5 w-3.5 text-teal" />
-            <span className="hidden md:inline">Manage</span>
-          </button>
-
-          {/* Export JSON */}
-          <button
-            type="button"
-            onClick={handleExportJson}
-            className="flex items-center gap-1 rounded-lg border border-navy/10 bg-white px-2 py-1.5 text-xs font-mono text-navy/70 hover:text-navy transition-colors"
-            title="Export workflow JSON"
-          >
-            <Download className="h-3.5 w-3.5" />
-          </button>
-
-          {/* Import JSON */}
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1 rounded-lg border border-navy/10 bg-white px-2 py-1.5 text-xs font-mono text-navy/70 hover:text-navy transition-colors"
-            title="Import workflow JSON"
-          >
-            <Upload className="h-3.5 w-3.5" />
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json"
-            onChange={handleImportFile}
-            className="hidden"
-          />
-
-          {/* Reset Canvas */}
-          <button
-            type="button"
-            onClick={() => handleSelectTemplate(currentTemplateId)}
-            className="flex items-center gap-1.5 rounded-lg border border-navy/10 bg-white px-2.5 py-1.5 text-xs font-mono text-navy/70 hover:text-navy transition-colors"
-            title="Reset workflow to template defaults"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">Reset</span>
-          </button>
-
-          {/* Run Workflow CTA */}
-          <button
-            type="button"
-            onClick={handleRunWorkflow}
-            disabled={isRunning}
-            className={`flex items-center gap-2 rounded-lg px-4 py-1.5 font-mono text-xs font-bold text-white shadow-sm transition-all ${
-              isRunning
-                ? "bg-teal/50 cursor-not-allowed"
-                : "bg-ultramarine hover:bg-ultramarine-600"
-            }`}
-          >
-            <Play className={`h-3.5 w-3.5 ${isRunning ? "animate-spin" : ""}`} />
-            <span>{isRunning ? "Executing..." : "Run Pipeline"}</span>
-          </button>
         </div>
       </header>
 
-      {/* Cycle Detection / Friendly Error Banner */}
-      {cycleError && (
-        <div className="flex items-start gap-3 border-b border-rose-500/40 bg-rose-950/40 px-4 py-2.5 text-xs font-mono text-rose-200">
-          <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <span className="font-bold text-rose-300">
-              {cycleError.toLowerCase().includes("cyclic") ||
-              cycleError.toLowerCase().includes("cycle") ||
-              cycleError.toLowerCase().includes("dag")
-                ? "Graph Topology Error: "
-                : "Execution Error: "}
-            </span>
-            <span>{cycleError}</span>
+      {/* Banners */}
+      {errorMessage && (
+        <div className="flex items-center justify-between border-b border-rose-300 bg-rose-50 px-4 sm:px-6 py-2.5 text-xs font-medium text-navy">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
+            <span>{errorMessage}</span>
           </div>
           <button
             type="button"
-            onClick={() => setCycleError(null)}
-            className="text-rose-400 hover:text-rose-200"
+            onClick={() => setErrorMessage(null)}
+            className="font-mono text-xs text-navy/70 hover:text-navy"
           >
             Dismiss
           </button>
         </div>
       )}
 
-      {/* Execution Telemetry Summary Banner */}
+      {savedPromptNotice && (
+        <div className="flex items-center justify-between border-b border-mint-400 bg-mint/15 px-4 sm:px-6 py-2 text-xs font-medium text-navy">
+          <div className="flex items-center gap-2">
+            <Save className="h-4 w-4 text-mint-700" />
+            <span>{savedPromptNotice}</span>
+            <Link href="/my-prompts" className="font-bold text-ultramarine underline">
+              Open My Prompts
+            </Link>
+          </div>
+        </div>
+      )}
+
       {executionSummary && (
-        <div className="flex items-center justify-between border-b border-emerald-500/30 bg-emerald-950/20 px-4 py-2 text-xs font-mono text-emerald-300">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-mint-400/50 bg-white px-4 sm:px-6 py-2 text-xs font-mono text-navy">
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1 text-emerald-400 font-bold">
-              <CheckCircle className="h-3.5 w-3.5" />
-              Pipeline Run Successful ({executionSummary.nodeCount} nodes)
+            <span className="flex items-center gap-1.5 font-bold text-mint-700">
+              <CheckCircle2 className="h-4 w-4" />
+              Finished ({executionSummary.nodeCount} boxes)
             </span>
-            <span className="flex items-center gap-1 text-cyan-300">
-              <Clock className="h-3 w-3" />
-              {executionSummary.latencyMs}ms total latency
+            <span className="flex items-center gap-1 text-navy/70">
+              <Clock className="h-3.5 w-3.5" />
+              {executionSummary.latencyMs}ms
             </span>
-            <span className="flex items-center gap-1 text-amber-300">
-              <Zap className="h-3 w-3" />
+            <span className="flex items-center gap-1 text-navy/70">
+              <Zap className="h-3.5 w-3.5" />
               {executionSummary.tokens} tokens
             </span>
-            <span className="flex items-center gap-1 text-emerald-300">
-              <DollarSign className="h-3 w-3" />
-              ${executionSummary.costUsd.toFixed(5)} est. cost
+            <span className="flex items-center gap-1 text-navy/70">
+              <DollarSign className="h-3.5 w-3.5" />
+              ${executionSummary.costUsd.toFixed(5)}
             </span>
           </div>
-          <span className="text-[10px] text-emerald-400/80">
-            Topological DAG order verified
-          </span>
         </div>
       )}
 
       {/* React Flow Canvas */}
-      <div className="relative flex-1 w-full h-full bg-daylight">
+      <div
+        ref={reactFlowWrapper}
+        className={`relative flex-1 w-full h-full bg-daylight ${isConnecting ? "pf-connecting" : ""}`}
+      >
         <ReactFlow
           nodes={nodes}
           edges={edges}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
+          onConnectStart={() => setIsConnecting(true)}
+          onConnectEnd={() => setIsConnecting(false)}
+          onDragOver={onDragOver}
+          onDrop={onDrop}
           isValidConnection={isValidConnection}
           nodeTypes={workflowNodeTypes}
+          edgeTypes={workflowEdgeTypes}
           onInit={setRfInstance}
+          deleteKeyCode={["Backspace", "Delete"]}
           fitView
           fitViewOptions={{ padding: 0.2 }}
           attributionPosition="bottom-left"
@@ -740,141 +770,22 @@ export function WorkflowStudio() {
           <Background color="var(--forge-border)" gap={20} size={1} />
           <Controls className="!bg-white !border !border-navy/10 !rounded-lg !text-navy" />
           <MiniMap
-            className="!bg-white !border !border-navy/10 !rounded-lg"
-            nodeColor={(node) => {
-              switch (node.type) {
-                case "userInput":
-                  return "var(--teal)";
-                case "promptTemplate":
-                  return "var(--coral)";
-                case "llmRun":
-                  return "var(--violet)";
-                case "evaluate":
-                  return "var(--coral)";
-                case "finalOutput":
-                  return "var(--teal)";
-                default:
-                  return "var(--indigo)";
-              }
-            }}
+            className="hidden md:block !bg-white !border !border-navy/10 !rounded-lg"
+            nodeColor="#2438F0"
           />
         </ReactFlow>
 
-        {/* Floating Educational Disclosure */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-navy/10 bg-white/95 px-4 py-1.5 shadow-sm backdrop-blur-md flex items-center gap-2 pointer-events-none">
-          <Info className="h-3 w-3 text-teal" />
-          <span className="font-mono text-[10px] text-navy/70">
-            Educational simulation: Typed handles enforce valid pipeline flow. Cycles are rejected before execution.
-          </span>
-        </div>
+        {nodes.length === 0 && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+            <div className="rounded-2xl border border-dashed border-navy/20 bg-white/90 px-8 py-6 text-center space-y-2 shadow-xs">
+              <p className="font-sans text-base font-bold text-navy">Empty canvas</p>
+              <p className="text-sm text-navy/70">
+                Click or drag any box from above to start building your workflow.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
-
-      {/* Save Workflow Modal */}
-      {showSaveAsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-indigo/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-navy/10 bg-white p-6 shadow-2xl">
-            <h3 className="font-mono text-sm font-bold text-navy mb-2">
-              Save Workflow to LocalStorage
-            </h3>
-            <p className="text-xs text-navy/70 mb-4">
-              Enter a name to persist this {nodes.length}-node pipeline in your browser.
-            </p>
-            <input
-              type="text"
-              value={newWorkflowName}
-              onChange={(e) => setNewWorkflowName(e.target.value)}
-              placeholder="e.g. My Multi-Agent Security Audit Pipeline"
-              className="w-full rounded-xl border border-navy/15 bg-daylight px-3 py-2 font-mono text-xs text-navy focus:border-ultramarine focus:outline-none mb-4"
-              autoFocus
-            />
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowSaveAsModal(false)}
-                className="rounded-lg px-3 py-1.5 font-mono text-xs text-navy/60 hover:text-navy"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveCurrentWorkflow}
-                disabled={!newWorkflowName.trim()}
-                className="rounded-xl bg-ultramarine px-4 py-1.5 font-mono text-xs font-bold text-white hover:bg-ultramarine-hover disabled:opacity-50"
-              >
-                Save Workflow
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Manage Workflows Modal */}
-      {showSavedModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-indigo/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-navy/10 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-navy/10 pb-3 mb-3">
-              <h3 className="font-mono text-sm font-bold text-navy flex items-center gap-2">
-                <FolderOpen className="h-4 w-4 text-violet" />
-                <span>Saved Workflows</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowSavedModal(false)}
-                className="text-xs font-mono text-navy/60 hover:text-navy"
-              >
-                Close
-              </button>
-            </div>
-
-            <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
-              {savedWorkflows.map((w) => (
-                <div
-                  key={w.id}
-                  className="flex items-center justify-between rounded-xl border border-navy/10 bg-daylight p-3 hover:border-navy/20 transition-colors"
-                >
-                  <div className="flex-1 mr-3">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-forge-text">
-                        {w.name}
-                      </span>
-                      {w.isTemplate && (
-                        <span className="rounded bg-cyan-500/10 px-1.5 py-0.2 font-mono text-[9px] text-cyan-400 border border-cyan-500/30">
-                          Template
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-forge-muted mt-0.5 line-clamp-1">
-                      {w.description || `${w.nodes.length} nodes · ${w.edges.length} edges`}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleSelectTemplate(w.id);
-                        setShowSavedModal(false);
-                      }}
-                      className="rounded bg-white/[0.05] px-2.5 py-1 font-mono text-xs text-forge-text hover:bg-white/[0.1]"
-                    >
-                      Load
-                    </button>
-                    {!w.isTemplate && (
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteWorkflow(w.id)}
-                        className="rounded p-1 text-rose-400/80 hover:text-rose-300 hover:bg-rose-950/30"
-                        title="Delete workflow"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

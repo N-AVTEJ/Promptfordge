@@ -91,11 +91,10 @@ export function AcademyGrid() {
               <span>PromptForge Curriculum · {CURRICULUM_MODULES.length} Modules</span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-navy font-sans">
-              The Engineering Curriculum
+              Academy
             </h1>
             <p className="text-sm sm:text-base text-navy/75 leading-[1.7] max-w-[65ch]">
-              From subword token matrices to autonomous multi-agent swarms and CI/CD evaluation gates.
-              Every module couples architectural mental models with side-by-side interactive lab experiments.
+              Step-by-step lessons and videos on how to write better prompts. Start with Module 1 or filter by your skill level below.
             </p>
           </div>
 

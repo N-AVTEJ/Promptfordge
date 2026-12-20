@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Menu, Flame, ArrowRight, BookOpen } from "lucide-react";
+import { Menu, Flame } from "lucide-react";
 import { useReducedMotion } from "@/lib/motion/use-reduced-motion";
 import { MobileDrawer } from "./mobile-drawer";
 
@@ -14,14 +14,10 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard" },
   { label: "Academy", href: "/academy" },
   { label: "Labs", href: "/labs" },
   { label: "Workflow", href: "/workflow" },
-  { label: "Evaluate", href: "/evaluate" },
-  { label: "Arena", href: "/arena" },
-  { label: "Library", href: "/library" },
-  { label: "Challenges", href: "/challenges" },
+  { label: "My Prompts", href: "/my-prompts" },
 ];
 
 export function Navbar() {
@@ -101,19 +97,10 @@ export function Navbar() {
           {/* Right Action: Go to Dashboard button (No auth anywhere) */}
           <div className="flex items-center gap-3">
             <Link
-              href="/academy"
-              className="hidden items-center gap-1.5 rounded-lg border border-navy/15 bg-white px-3 py-2 text-xs font-semibold text-navy shadow-xs transition-colors hover:bg-navy/5 hover:border-navy/25 sm:inline-flex"
-            >
-              <BookOpen className="h-3.5 w-3.5 text-ultramarine" />
-              <span>Academy</span>
-            </Link>
-
-            <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-ultramarine px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-ultramarine/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ultramarine"
+              className="inline-flex items-center justify-center rounded-lg bg-ultramarine px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-ultramarine/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ultramarine"
             >
               <span>Go to Dashboard</span>
-              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
 
             {/* Mobile Drawer Trigger */}

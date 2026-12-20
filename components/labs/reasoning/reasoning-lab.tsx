@@ -39,10 +39,8 @@ export function ReasoningLab() {
         <h1 className="text-3xl font-extrabold tracking-tight text-forge-text sm:text-4xl">
           Visual Reasoning Playground
         </h1>
-        <p className="text-sm text-forge-muted max-w-3xl leading-relaxed">
-          Explore structured reasoning architectures beyond basic zero-shot prompting.
-          Inspect Tree-of-Thoughts (ToT) branching search, ReAct Thought-Action-Observation tool loops,
-          Active Prompting via uncertainty sampling, Expert Persona Specialist Council evaluations, and Automatic Prompt Engineer (APE).
+        <p className="text-sm text-navy/70 max-w-3xl leading-relaxed">
+          See how AI solves harder problems step by step. Pick a reasoning method below and step through the example.
         </p>
       </div>
 

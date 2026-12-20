@@ -29,8 +29,8 @@ function resolveLabTarget(relatedLab?: string): { href: string; label: string } 
   if (lab.includes("workflow")) return { href: "/workflow", label: "Workflow Builder" };
   if (lab.includes("security") || lab.includes("arena"))
     return { href: "/arena", label: "Security Arena" };
-  if (lab.includes("library")) return { href: "/library", label: "Prompt Library" };
-  if (lab.includes("evaluate")) return { href: "/evaluate", label: "Evaluation Hub" };
+  if (lab.includes("library") || lab.includes("my-prompts")) return { href: "/my-prompts", label: "My Prompts" };
+  if (lab.includes("evaluate")) return { href: "/labs/compare", label: "Comparison Lab" };
   if (lab.includes("playground")) return { href: "/labs/playground", label: "Prompt Playground" };
   if (lab.startsWith("/")) return { href: lab, label: "Open Lab" };
 

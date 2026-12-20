@@ -32,10 +32,16 @@ export function Footer() {
             Labs
           </Link>
           <Link
-            href="/library"
+            href="/workflow"
             className="hover:text-navy transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ultramarine rounded-sm"
           >
-            Library
+            Workflow
+          </Link>
+          <Link
+            href="/my-prompts"
+            className="hover:text-navy transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ultramarine rounded-sm"
+          >
+            My Prompts
           </Link>
         </nav>
 

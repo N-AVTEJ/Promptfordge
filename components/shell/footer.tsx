@@ -99,26 +99,26 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/evaluate"
+                  href="/labs"
                   className="transition-colors hover:text-ultramarine"
                 >
-                  Evaluation Engine
+                  All Practice Labs
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/arena"
+                  href="/workflow"
                   className="transition-colors hover:text-ultramarine"
                 >
-                  Model Benchmark Arena
+                  Workflow Builder
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/challenges"
+                  href="/my-prompts"
                   className="transition-colors hover:text-ultramarine"
                 >
-                  Defense Challenges
+                  My Prompts
                 </Link>
               </li>
             </ul>

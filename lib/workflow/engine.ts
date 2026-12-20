@@ -454,7 +454,7 @@ export async function executeWorkflow(
           const prompt = primaryUpstream || data.inputPrompt || "";
 
           if (!prompt.trim()) {
-            throw new Error(`Node "${data.label}" received empty input prompt.`);
+            throw new Error("This box needs an input.");
           }
 
           const runRes = await runner({

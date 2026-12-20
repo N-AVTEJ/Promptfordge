@@ -305,16 +305,16 @@ export function OptimizeLab() {
             <h1 className="text-3xl font-extrabold tracking-tight text-forge-text sm:text-4xl">
               Prompt Optimizer & Tracker
             </h1>
-            <p className="mt-1 text-sm text-forge-muted max-w-3xl leading-relaxed">
-              Paste a weak prompt and get an evidence-backed improvement. Analyze weaknesses, inspect line-by-line diffs with pedagogical change rationales, compare independent execution metrics, and save versioned prompts directly to your local library.
+            <p className="mt-1 text-sm text-navy/70 max-w-3xl leading-relaxed">
+              Paste a weak prompt and see a stronger version with line-by-line diffs and side-by-side metrics.
             </p>
           </div>
           <Link
-            href="/library"
-            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-cyan-500/40 bg-cyan-950/20 px-3.5 py-2 text-xs font-medium text-cyan-300 transition-colors hover:bg-cyan-900/30 hover:border-cyan-400"
+            href="/my-prompts"
+            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-ultramarine/30 bg-ultramarine/10 px-3.5 py-2 text-xs font-semibold text-ultramarine transition-colors hover:bg-ultramarine/20"
           >
             <BookmarkPlus className="h-3.5 w-3.5" />
-            <span>Open Library</span>
+            <span>My Prompts</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -443,10 +443,10 @@ export function OptimizeLab() {
                 <span>{saveSuccessMsg}</span>
               </div>
               <Link
-                href="/library"
-                className="underline hover:text-white shrink-0 ml-2"
+                href="/my-prompts"
+                className="underline hover:text-navy shrink-0 ml-2"
               >
-                View →
+                Open My Prompts
               </Link>
             </div>
           )}
