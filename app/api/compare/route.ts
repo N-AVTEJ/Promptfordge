@@ -284,12 +284,14 @@ export async function POST(req: NextRequest) {
       if (haltState.warning) return;
 
       try {
+        const effectiveMaxTokens =
+          maxOutputTokens ?? (process.env.OLLAMA_BASE_URL?.trim() ? 160 : undefined);
         const runRes: RunResult = await executePrompt({
           prompt: job.prompt,
           system: job.system,
           model,
           temperature,
-          maxOutputTokens,
+          maxOutputTokens: effectiveMaxTokens,
           skipCache: Boolean(skipCache),
           apiKey: byokKey,
           ip: clientIp,
@@ -454,6 +456,7 @@ export async function POST(req: NextRequest) {
         system: shuffledJudge.system,
         model: judgeModel,
         temperature: 0.1, // Low temperature for deterministic scoring
+        maxOutputTokens: process.env.OLLAMA_BASE_URL?.trim() ? 220 : undefined,
         apiKey: resolveJudgeApiKey(judgeModel, byokKey),
         skipRateLimit: true, // Internal judge run
         skipCache: true,

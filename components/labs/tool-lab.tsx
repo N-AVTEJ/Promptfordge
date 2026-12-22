@@ -124,12 +124,14 @@ export function ToolLab() {
     setToolCalls([]);
     setFinalSynthesizedAnswer(null);
 
+    const exprMatch = toolPrompt.match(/\d+(?:\.\d+)?(?:\s*[+\-*/]\s*\d+(?:\.\d+)?)+/);
+    const calcExpr = exprMatch ? exprMatch[0].trim() : "45 * 39 * 12 * 0.92";
     const calls: ToolCallItem[] = [
       {
         id: "call_calc_01",
         tool: "calculator",
-        arguments: { expression: "45 * 39 * 12 * (1 - 0.08)" },
-        result: executeCalculator("45 * 39 * 12 * 0.92"),
+        arguments: { expression: calcExpr },
+        result: executeCalculator(calcExpr),
       },
       {
         id: "call_lookup_02",

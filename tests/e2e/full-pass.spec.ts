@@ -405,7 +405,7 @@ test.describe("Phase 4 Full E2E Verification Pass", () => {
 
       // Set task
       const taskTextarea = page.locator("textarea").first();
-      await taskTextarea.fill("Write PROBE_OK_compare in one word");
+      await taskTextarea.fill("Reply with exactly: PROBE_OK_compare");
 
       // Set expected format to None if dropdown exists
       const formatSelect = page.locator("select").first();
@@ -421,8 +421,8 @@ test.describe("Phase 4 Full E2E Verification Pass", () => {
         "One-Shot",
         "Chain of Thought",
         "Instruction Based",
-        "Role Based",
-        "Constraint Based",
+        "Role-Based",
+        "Constraint-Based",
         "Persona",
       ];
       for (const label of techLabelsToDeselect) {
@@ -432,10 +432,13 @@ test.describe("Phase 4 Full E2E Verification Pass", () => {
         }
       }
 
-      // Set runs per technique slider to 1
-      const runsSlider = page.locator('input[type="range"]').first();
-      if (await runsSlider.isVisible()) {
-        await runsSlider.fill("1");
+      // Set runs per technique slider to 1 and temperature slider to 0
+      const sliders = page.locator('input[type="range"]');
+      if (await sliders.nth(0).isVisible()) {
+        await sliders.nth(0).fill("1");
+      }
+      if (await sliders.nth(1).isVisible()) {
+        await sliders.nth(1).fill("0");
       }
 
       const responsePromise = page.waitForResponse(

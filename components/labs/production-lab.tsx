@@ -151,19 +151,28 @@ export function ProductionLab() {
       usedDemo = true;
     }
 
+    const normalizeStatus = (val: unknown): "pass" | "fail" | null => {
+      if (val === true) return "pass";
+      if (val === false) return "fail";
+      if (typeof val === "string") {
+        const lower = val.trim().toLowerCase();
+        if (lower === "pass" || lower === "passed" || lower === "true") return "pass";
+        if (lower === "fail" || lower === "failed" || lower === "false") return "fail";
+      }
+      return null;
+    };
+
     setMatrixIsDemoData(usedDemo);
     setTestCases(
       INITIAL_TEST_CASES.map((tc) => {
         const matched = parsedRows?.find((r) => r.id === tc.id);
-        if (
-          matched &&
-          (matched.v1Result === "pass" || matched.v1Result === "fail") &&
-          (matched.v2Result === "pass" || matched.v2Result === "fail")
-        ) {
+        const v1 = matched ? normalizeStatus(matched.v1Result) : null;
+        const v2 = matched ? normalizeStatus(matched.v2Result) : null;
+        if (v1 && v2) {
           return {
             ...tc,
-            v1Result: matched.v1Result,
-            v2Result: matched.v2Result,
+            v1Result: v1,
+            v2Result: v2,
           };
         }
         return {
