@@ -166,7 +166,7 @@ export function ContextBuilderLab() {
             prompt,
             model: "gemini-1.5-flash",
             temperature: 0.3,
-            maxOutputTokens: 500,
+            maxOutputTokens: 160,
             labId: "reflection",
           }),
         });

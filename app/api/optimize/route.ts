@@ -209,7 +209,7 @@ export async function POST(req: NextRequest) {
 
     try {
       const effectiveMaxTokens =
-        maxOutputTokens ?? (process.env.OLLAMA_BASE_URL?.trim() ? 220 : undefined);
+        maxOutputTokens ?? (process.env.OLLAMA_BASE_URL?.trim() ? 120 : undefined);
       const result = await executePrompt({
         prompt: candidatePrompt,
         model,
@@ -340,6 +340,7 @@ export async function POST(req: NextRequest) {
         system: shuffledJudge.system,
         model: judgeSelection.model,
         temperature: 0.1,
+        maxOutputTokens: process.env.OLLAMA_BASE_URL?.trim() ? 220 : undefined,
         apiKey: resolveJudgeApiKey(judgeSelection.model, byokKey),
         skipRateLimit: true,
       });
