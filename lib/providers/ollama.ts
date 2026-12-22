@@ -7,7 +7,7 @@ import {
 } from "./types";
 
 const DEFAULT_OLLAMA_MODEL = "qwen3.5:4b";
-const DEFAULT_OLLAMA_TIMEOUT_MS = 60_000;
+const DEFAULT_OLLAMA_TIMEOUT_MS = 90_000;
 
 interface OllamaChatResponse {
   model?: string;

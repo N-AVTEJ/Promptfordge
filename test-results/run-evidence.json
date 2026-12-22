@@ -2,14 +2,12 @@
   {
     "id": "academy-index",
     "route": "/academy",
-    "status": "FAIL",
-    "screenshot": "test-results/academy-index-fail.png",
-    "consoleErrors": [
-      "Warning: Extra attributes from the server: %s%s style \n    at input\n    at div\n    at div\n    at div\n    at AcademyGrid (webpack-internal:///(app-pages-browser)/./components/academy/academy-grid.tsx:41:92)\n    at div\n    at div\n    at AcademyPage (Server)\n    at InnerLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:243:11)\n    at RedirectErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:74:9)\n    at RedirectBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:82:11)\n    at NotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)\n    at Suspense\n    at LoadingBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:349:11)\n    at ErrorBoundaryHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:113:9)\n    at ErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:160:11)\n    at InnerScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:153:9)\n    at ScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:228:11)\n    at RenderFromTemplateContext (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)\n    at OuterLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:370:11)\n    at InnerLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:243:11)\n    at RedirectErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:74:9)\n    at RedirectBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:82:11)\n    at NotFoundErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:76:9)\n    at NotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)\n    at Suspense\n    at LoadingBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:349:11)\n    at ErrorBoundaryHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:113:9)\n    at ErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:160:11)\n    at InnerScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:153:9)\n    at ScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:228:11)\n    at RenderFromTemplateContext (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)\n    at div\n    at MotionDOMComponent (webpack-internal:///(app-pages-browser)/./node_modules/framer-motion/dist/es/motion/index.mjs:69:26)\n    at Template (webpack-internal:///(app-pages-browser)/./app/template.tsx:16:11)\n    at OuterLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:370:11)\n    at main\n    at div\n    at SmoothScrollProvider (webpack-internal:///(app-pages-browser)/./components/providers/smooth-scroll-provider.tsx:33:11)\n    at body\n    at html\n    at RootLayout (Server)\n    at RedirectErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:74:9)\n    at RedirectBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:82:11)\n    at NotFoundErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:76:9)\n    at NotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)\n    at DevRootNotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/dev-root-not-found-boundary.js:33:11)\n    at ReactDevOverlay (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/ReactDevOverlay.js:87:9)\n    at HotReload (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:321:11)\n    at Router (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/app-router.js:207:11)\n    at ErrorBoundaryHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:113:9)\n    at ErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:160:11)\n    at AppRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/app-router.js:585:13)\n    at ServerRoot (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/app-index.js:112:27)\n    at Root (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/app-index.js:117:11)"
-    ],
+    "status": "PASS",
+    "screenshot": "test-results/academy-index.png",
+    "snippet": "Verified all 12 module titles in DOM",
+    "consoleErrors": [],
     "pageErrors": [],
-    "error": "Console errors: Warning: Extra attributes from the server: %s%s style \n    at input\n    at div\n    at div\n    at div\n    at AcademyGrid (webpack-internal:///(app-pages-browser)/./components/academy/academy-grid.tsx:41:92)\n    at div\n    at div\n    at AcademyPage (Server)\n    at InnerLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:243:11)\n    at RedirectErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:74:9)\n    at RedirectBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:82:11)\n    at NotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)\n    at Suspense\n    at LoadingBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:349:11)\n    at ErrorBoundaryHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:113:9)\n    at ErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:160:11)\n    at InnerScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:153:9)\n    at ScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:228:11)\n    at RenderFromTemplateContext (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)\n    at OuterLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:370:11)\n    at InnerLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:243:11)\n    at RedirectErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:74:9)\n    at RedirectBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:82:11)\n    at NotFoundErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:76:9)\n    at NotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)\n    at Suspense\n    at LoadingBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:349:11)\n    at ErrorBoundaryHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:113:9)\n    at ErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:160:11)\n    at InnerScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:153:9)\n    at ScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:228:11)\n    at RenderFromTemplateContext (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)\n    at div\n    at MotionDOMComponent (webpack-internal:///(app-pages-browser)/./node_modules/framer-motion/dist/es/motion/index.mjs:69:26)\n    at Template (webpack-internal:///(app-pages-browser)/./app/template.tsx:16:11)\n    at OuterLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:370:11)\n    at main\n    at div\n    at SmoothScrollProvider (webpack-internal:///(app-pages-browser)/./components/providers/smooth-scroll-provider.tsx:33:11)\n    at body\n    at html\n    at RootLayout (Server)\n    at RedirectErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:74:9)\n    at RedirectBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:82:11)\n    at NotFoundErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:76:9)\n    at NotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)\n    at DevRootNotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/dev-root-not-found-boundary.js:33:11)\n    at ReactDevOverlay (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/ReactDevOverlay.js:87:9)\n    at HotReload (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:321:11)\n    at Router (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/app-router.js:207:11)\n    at ErrorBoundaryHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:113:9)\n    at ErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:160:11)\n    at AppRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/app-router.js:585:13)\n    at ServerRoot (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/app-index.js:112:27)\n    at Root (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/app-index.js:117:11)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 58\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"Warning: Extra attributes from the server: %s%s style \u001b[39m\n\u001b[31m+     at input\u001b[39m\n\u001b[31m+     at div\u001b[39m\n\u001b[31m+     at div\u001b[39m\n\u001b[31m+     at div\u001b[39m\n\u001b[31m+     at AcademyGrid (webpack-internal:///(app-pages-browser)/./components/academy/academy-grid.tsx:41:92)\u001b[39m\n\u001b[31m+     at div\u001b[39m\n\u001b[31m+     at div\u001b[39m\n\u001b[31m+     at AcademyPage (Server)\u001b[39m\n\u001b[31m+     at InnerLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:243:11)\u001b[39m\n\u001b[31m+     at RedirectErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:74:9)\u001b[39m\n\u001b[31m+     at RedirectBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:82:11)\u001b[39m\n\u001b[31m+     at NotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)\u001b[39m\n\u001b[31m+     at Suspense\u001b[39m\n\u001b[31m+     at LoadingBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:349:11)\u001b[39m\n\u001b[31m+     at ErrorBoundaryHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:113:9)\u001b[39m\n\u001b[31m+     at ErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:160:11)\u001b[39m\n\u001b[31m+     at InnerScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:153:9)\u001b[39m\n\u001b[31m+     at ScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:228:11)\u001b[39m\n\u001b[31m+     at RenderFromTemplateContext (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)\u001b[39m\n\u001b[31m+     at OuterLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:370:11)\u001b[39m\n\u001b[31m+     at InnerLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:243:11)\u001b[39m\n\u001b[31m+     at RedirectErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:74:9)\u001b[39m\n\u001b[31m+     at RedirectBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:82:11)\u001b[39m\n\u001b[31m+     at NotFoundErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:76:9)\u001b[39m\n\u001b[31m+     at NotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)\u001b[39m\n\u001b[31m+     at Suspense\u001b[39m\n\u001b[31m+     at LoadingBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:349:11)\u001b[39m\n\u001b[31m+     at ErrorBoundaryHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:113:9)\u001b[39m\n\u001b[31m+     at ErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:160:11)\u001b[39m\n\u001b[31m+     at InnerScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:153:9)\u001b[39m\n\u001b[31m+     at ScrollAndFocusHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:228:11)\u001b[39m\n\u001b[31m+     at RenderFromTemplateContext (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)\u001b[39m\n\u001b[31m+     at div\u001b[39m\n\u001b[31m+     at MotionDOMComponent (webpack-internal:///(app-pages-browser)/./node_modules/framer-motion/dist/es/motion/index.mjs:69:26)\u001b[39m\n\u001b[31m+     at Template (webpack-internal:///(app-pages-browser)/./app/template.tsx:16:11)\u001b[39m\n\u001b[31m+     at OuterLayoutRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/layout-router.js:370:11)\u001b[39m\n\u001b[31m+     at main\u001b[39m\n\u001b[31m+     at div\u001b[39m\n\u001b[31m+     at SmoothScrollProvider (webpack-internal:///(app-pages-browser)/./components/providers/smooth-scroll-provider.tsx:33:11)\u001b[39m\n\u001b[31m+     at body\u001b[39m\n\u001b[31m+     at html\u001b[39m\n\u001b[31m+     at RootLayout (Server)\u001b[39m\n\u001b[31m+     at RedirectErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:74:9)\u001b[39m\n\u001b[31m+     at RedirectBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/redirect-boundary.js:82:11)\u001b[39m\n\u001b[31m+     at NotFoundErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:76:9)\u001b[39m\n\u001b[31m+     at NotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)\u001b[39m\n\u001b[31m+     at DevRootNotFoundBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/dev-root-not-found-boundary.js:33:11)\u001b[39m\n\u001b[31m+     at ReactDevOverlay (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/ReactDevOverlay.js:87:9)\u001b[39m\n\u001b[31m+     at HotReload (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:321:11)\u001b[39m\n\u001b[31m+     at Router (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/app-router.js:207:11)\u001b[39m\n\u001b[31m+     at ErrorBoundaryHandler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:113:9)\u001b[39m\n\u001b[31m+     at ErrorBoundary (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/error-boundary.js:160:11)\u001b[39m\n\u001b[31m+     at AppRouter (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/app-router.js:585:13)\u001b[39m\n\u001b[31m+     at ServerRoot (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/app-index.js:112:27)\u001b[39m\n\u001b[31m+     at Root (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/app-index.js:117:11)\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
-    "timestamp": "2026-12-22T07:59:46.165Z"
+    "timestamp": "2026-12-22T08:24:58.480Z"
   },
   {
     "id": "academy-mod-01",
@@ -19,7 +17,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:04.251Z"
+    "timestamp": "2026-12-22T08:25:03.639Z"
   },
   {
     "id": "academy-mod-02",
@@ -29,7 +27,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:10.618Z"
+    "timestamp": "2026-12-22T08:25:06.148Z"
   },
   {
     "id": "academy-mod-03",
@@ -39,7 +37,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:14.668Z"
+    "timestamp": "2026-12-22T08:25:08.880Z"
   },
   {
     "id": "academy-mod-04",
@@ -49,7 +47,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:17.982Z"
+    "timestamp": "2026-12-22T08:25:11.716Z"
   },
   {
     "id": "academy-mod-05",
@@ -59,7 +57,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:21.993Z"
+    "timestamp": "2026-12-22T08:25:14.028Z"
   },
   {
     "id": "academy-mod-06",
@@ -69,7 +67,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:25.967Z"
+    "timestamp": "2026-12-22T08:25:16.383Z"
   },
   {
     "id": "academy-mod-07",
@@ -79,7 +77,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:28.720Z"
+    "timestamp": "2026-12-22T08:25:18.640Z"
   },
   {
     "id": "academy-mod-08",
@@ -89,7 +87,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:32.514Z"
+    "timestamp": "2026-12-22T08:25:21.072Z"
   },
   {
     "id": "academy-mod-09",
@@ -99,7 +97,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:36.534Z"
+    "timestamp": "2026-12-22T08:25:23.520Z"
   },
   {
     "id": "academy-mod-10",
@@ -109,7 +107,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:39.816Z"
+    "timestamp": "2026-12-22T08:25:26.074Z"
   },
   {
     "id": "academy-mod-11",
@@ -119,7 +117,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:43.353Z"
+    "timestamp": "2026-12-22T08:25:28.355Z"
   },
   {
     "id": "academy-mod-12",
@@ -129,7 +127,7 @@
     "snippet": "YouTube embed iframe rendered",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:00:46.762Z"
+    "timestamp": "2026-12-22T08:25:30.984Z"
   },
   {
     "id": "m1-anatomy",
@@ -139,10 +137,10 @@
     "apiEndpoint": "/api/run",
     "provider": "ollama",
     "model": "qwen3.5:4b",
-    "snippet": "```json\n{\n  \"summary\": \"The prompt assigns a specific persona and imposes strict output constraints, including a mandatory string format and",
+    "snippet": "```json\n{\n  \"summary\": \"The prompt assigns a specific persona and enforces strict output constraints, including a mandatory prefix string an",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:01:17.863Z"
+    "timestamp": "2026-12-22T08:25:52.581Z"
   },
   {
     "id": "m1-llm-simulator-tokenizer",
@@ -152,32 +150,6 @@
     "snippet": "Stepped through 6 stages + tokenized PROBE_OK_tokenizer",
     "consoleErrors": [],
     "pageErrors": [],
-    "timestamp": "2026-12-22T08:01:27.450Z"
-  },
-  {
-    "id": "m2-compare",
-    "route": "/labs/compare",
-    "status": "PASS",
-    "screenshot": "test-results/m2-compare.png",
-    "apiEndpoint": "/api/compare",
-    "provider": "ollama",
-    "model": "qwen3.5:4b",
-    "snippet": "2 techniques completed; sample=PROBE_OK_compare",
-    "consoleErrors": [],
-    "pageErrors": [],
-    "timestamp": "2026-12-22T08:02:33.467Z"
-  },
-  {
-    "id": "m3-context-builder",
-    "route": "/labs/context-builder",
-    "status": "PASS",
-    "screenshot": "test-results/m3-context-builder.png",
-    "apiEndpoint": "/api/run",
-    "provider": "ollama",
-    "model": "qwen3.5:4b",
-    "snippet": "Delimiter=PROBE_OK_m3_delimiter | Reflection=**Optimistic Concurrency Control (OCC)** assumes that confli",
-    "consoleErrors": [],
-    "pageErrors": [],
-    "timestamp": "2026-12-22T08:03:26.129Z"
+    "timestamp": "2026-12-22T08:25:58.644Z"
   }
 ]

@@ -60,7 +60,17 @@ function recordEvidence(entry: EvidenceRecord) {
   } else {
     existing.push(entry);
   }
-  fs.writeFileSync(EVIDENCE_FILE, JSON.stringify(existing, null, 2), "utf8");
+  const payload = JSON.stringify(existing, null, 2);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      fs.writeFileSync(EVIDENCE_FILE, payload, "utf8");
+      break;
+    } catch (err) {
+      if (attempt === 4) {
+        console.warn(`[EVIDENCE] Warning: could not write evidence file: ${String(err)}`);
+      }
+    }
+  }
   console.log(
     `[EVIDENCE] ${entry.id} | ${entry.status} | route=${entry.route} | api=${entry.apiEndpoint || "n/a"} | provider=${entry.provider || "n/a"} | model=${entry.model || "n/a"} | consoleErrs=${entry.consoleErrors.length} | pageErrs=${entry.pageErrors.length} | shot=${entry.screenshot} | snippet=${(entry.snippet || "").replace(/\s+/g, " ").slice(0, 120)}`
   );

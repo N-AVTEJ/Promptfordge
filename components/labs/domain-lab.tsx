@@ -156,7 +156,7 @@ export function DomainPromptLab() {
           system: cfg?.systemPrompt,
           model: cfg?.model || "gemini-1.5-flash",
           temperature: 0.3,
-          maxOutputTokens: 800,
+          maxOutputTokens: 320,
           labId: "domain-lab",
         }),
       });
