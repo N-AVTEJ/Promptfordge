@@ -40,5 +40,45 @@
     "consoleErrors": [],
     "pageErrors": [],
     "timestamp": "2026-12-22T08:00:14.668Z"
+  },
+  {
+    "id": "academy-mod-04",
+    "route": "/academy/mod-04/mod-04-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-04.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:00:17.982Z"
+  },
+  {
+    "id": "academy-mod-05",
+    "route": "/academy/mod-05/mod-05-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-05.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:00:21.993Z"
+  },
+  {
+    "id": "academy-mod-06",
+    "route": "/academy/mod-06/mod-06-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-06.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:00:25.967Z"
+  },
+  {
+    "id": "academy-mod-07",
+    "route": "/academy/mod-07/mod-07-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-07.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:00:28.720Z"
   }
 ]
