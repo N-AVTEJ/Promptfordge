@@ -130,5 +130,28 @@
     "consoleErrors": [],
     "pageErrors": [],
     "timestamp": "2026-12-22T08:00:46.762Z"
+  },
+  {
+    "id": "m1-anatomy",
+    "route": "/labs/anatomy",
+    "status": "PASS",
+    "screenshot": "test-results/m1-anatomy.png",
+    "apiEndpoint": "/api/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "```json\n{\n  \"summary\": \"The prompt assigns a specific persona and imposes strict output constraints, including a mandatory string format and",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:01:17.863Z"
+  },
+  {
+    "id": "m1-llm-simulator-tokenizer",
+    "route": "/labs/llm-simulator",
+    "status": "PASS",
+    "screenshot": "test-results/m1-llm-simulator.png",
+    "snippet": "Stepped through 6 stages + tokenized PROBE_OK_tokenizer",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:01:27.450Z"
   }
 ]
