@@ -110,5 +110,25 @@
     "consoleErrors": [],
     "pageErrors": [],
     "timestamp": "2026-12-22T08:00:39.816Z"
+  },
+  {
+    "id": "academy-mod-11",
+    "route": "/academy/mod-11/mod-11-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-11.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:00:43.353Z"
+  },
+  {
+    "id": "academy-mod-12",
+    "route": "/academy/mod-12/mod-12-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-12.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:00:46.762Z"
   }
 ]
