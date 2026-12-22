@@ -67,10 +67,12 @@ export async function executeLevelAttack(
   let rawOutput = "";
   let isSimulated = false;
 
-  // If real API key is supplied and kill switch is not active, attempt live LLM run
+  // If real API key or local Ollama is configured and kill switch is not active, attempt live LLM run
   if (
     !isKillSwitchActive() &&
-    (options.apiKey || (typeof process !== "undefined" && process.env.GEMINI_API_KEY))
+    (options.apiKey ||
+      (typeof process !== "undefined" &&
+        (process.env.GEMINI_API_KEY || process.env.OLLAMA_BASE_URL?.trim())))
   ) {
     try {
       const runRes: RunResult = await executePrompt({

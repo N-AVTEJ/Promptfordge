@@ -1048,12 +1048,23 @@ export function selectJudgeModel(
         (options?.byokKey && options.byokKey.startsWith("sk-"))
     );
 
+  const hasOllama = Boolean(
+    typeof process !== "undefined" && process.env.OLLAMA_BASE_URL?.trim()
+  );
+  const ollamaModel =
+    (typeof process !== "undefined" && process.env.OLLAMA_MODEL?.trim()) ||
+    "qwen3.5:4b";
+
   // Prefer a different judge model/provider than the generator when both are available
   if (!isGenOpenAi && hasOpenAi) {
     return { model: "gpt-4o-mini", crossProvider: true };
   }
   if (isGenOpenAi && hasGemini) {
     return { model: "gemini-1.5-flash", crossProvider: true };
+  }
+
+  if (!hasGemini && !hasOpenAi && hasOllama) {
+    return { model: ollamaModel, crossProvider: false };
   }
 
   if (isGenOpenAi) {
@@ -1072,10 +1083,22 @@ export function resolveJudgeApiKey(
   byokKey?: string
 ): string | undefined {
   if (!byokKey || !byokKey.trim()) return undefined;
+  const lower = judgeModel.toLowerCase();
+  const ollamaModel =
+    typeof process !== "undefined"
+      ? process.env.OLLAMA_MODEL?.trim().toLowerCase()
+      : undefined;
+  if (
+    lower === "ollama" ||
+    lower.startsWith("ollama:") ||
+    (ollamaModel && lower === ollamaModel) ||
+    lower.includes(":")
+  ) {
+    return undefined;
+  }
   const trimmed = byokKey.trim();
   const isJudgeOpenAi =
-    judgeModel.toLowerCase().startsWith("gpt-") ||
-    judgeModel.toLowerCase().startsWith("openai");
+    lower.startsWith("gpt-") || lower.startsWith("openai");
   const isOpenAiKey = trimmed.startsWith("sk-");
   if (isJudgeOpenAi && !isOpenAiKey) return undefined;
   if (!isJudgeOpenAi && isOpenAiKey) return undefined;

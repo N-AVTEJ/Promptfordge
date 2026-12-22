@@ -75,6 +75,7 @@ export const LlmRunNode = memo(function LlmRunNode({
               onChange={handleModelChange}
               className="mt-0.5 w-full rounded border border-navy/10 bg-daylight px-2 py-1 font-mono text-[11px] text-navy focus:border-teal focus:outline-none"
             >
+              <option value="ollama">Local AI (Ollama)</option>
               <option value="gemini-1.5-flash">gemini-1.5-flash</option>
               <option value="gemini-1.5-pro">gemini-1.5-pro</option>
               <option value="gpt-4o-mini">gpt-4o-mini</option>

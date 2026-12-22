@@ -401,6 +401,7 @@ export function OptimizeLab() {
                 onChange={(e) => setSelectedModel(e.target.value)}
                 className="w-full rounded-md border border-forge-border bg-forge-elevated px-3 py-2 text-xs font-mono text-forge-text focus:border-ember-500 focus:outline-none"
               >
+                <option value="ollama">Local AI (Ollama)</option>
                 <option value="gemini-1.5-flash">Gemini 1.5 Flash (Fast & Low Cost)</option>
                 <option value="gemini-1.5-pro">Gemini 1.5 Pro (Deep Reasoning)</option>
                 <option value="gpt-4o-mini">OpenAI GPT-4o-mini</option>

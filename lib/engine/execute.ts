@@ -6,7 +6,7 @@
 
 import { z } from "zod";
 import { estimateCost } from "@/content/pricing";
-import { getProvider } from "@/lib/providers";
+import { getProvider, ollamaProvider } from "@/lib/providers";
 import { computeCacheKey, engineCache } from "./cache";
 import { ENGINE_CONFIG } from "./config";
 import { isKillSwitchActive, getDemoRunResult } from "./demo-data";
@@ -58,11 +58,18 @@ export interface RunResult {
  * Execute a prompt with end-to-end guarding, caching, and cost estimation.
  */
 export async function executePrompt(input: ExecuteInput): Promise<RunResult> {
+  const defaultModel =
+    !input.apiKey &&
+    !process.env.GEMINI_API_KEY?.trim() &&
+    ollamaProvider.isAvailable()
+      ? ollamaProvider.defaultModel
+      : "gemini-1.5-flash";
+
   // 1. Zod input validation
   const parsed = ExecuteInputSchema.parse({
     prompt: input.prompt,
     system: input.system,
-    model: input.model || "gemini-1.5-flash",
+    model: input.model || defaultModel,
     temperature: input.temperature ?? 0.7,
     maxOutputTokens: input.maxOutputTokens,
   });
@@ -85,10 +92,27 @@ export async function executePrompt(input: ExecuteInput): Promise<RunResult> {
     checkRateLimit(input.ip);
   }
 
-  // 3. Cache Check
+  // 3. Resolve provider & effective model (auto-route to local Ollama when configured and no cloud key is set)
+  let effectiveModel = parsed.model;
+  let provider = getProvider(effectiveModel);
+
+  if (provider.name === "ollama") {
+    if (effectiveModel.toLowerCase() === "ollama") {
+      effectiveModel = ollamaProvider.defaultModel;
+    }
+  } else if (
+    !provider.isAvailable(input.apiKey) &&
+    !input.apiKey &&
+    ollamaProvider.isAvailable()
+  ) {
+    provider = ollamaProvider;
+    effectiveModel = ollamaProvider.defaultModel;
+  }
+
+  // 4. Cache Check
   const cacheKey = computeCacheKey({
     prompt: parsed.prompt,
-    model: parsed.model,
+    model: effectiveModel,
     temperature: parsed.temperature,
     system: parsed.system,
     maxOutputTokens: parsed.maxOutputTokens,
@@ -106,31 +130,29 @@ export async function executePrompt(input: ExecuteInput): Promise<RunResult> {
     }
   }
 
-  // 4. Resolve provider and run
-  const provider = getProvider(parsed.model);
-
+  // 5. Run provider
   const providerResult = await provider.run({
     prompt: parsed.prompt,
     system: parsed.system,
-    model: parsed.model,
+    model: effectiveModel,
     temperature: parsed.temperature,
     maxOutputTokens: parsed.maxOutputTokens,
-    apiKey: input.apiKey,
+    apiKey: provider.name === "ollama" ? undefined : input.apiKey,
   });
 
-  // 5. Cost estimation
+  // 6. Cost estimation
   const costEstimateUsd = estimateCost(
-    parsed.model,
+    effectiveModel,
     providerResult.tokensIn,
     providerResult.tokensOut
   );
 
   const totalTokens = providerResult.tokensIn + providerResult.tokensOut;
 
-  // 6. Record consumed tokens and estimated USD spend to global daily budget
+  // 7. Record consumed tokens and estimated USD spend to global daily budget
   recordTokenUsage(totalTokens, costEstimateUsd);
 
-  // 7. Assemble normalized RunResult
+  // 8. Assemble normalized RunResult
   const finalResult: RunResult = {
     text: providerResult.text,
     tokensIn: providerResult.tokensIn,
@@ -139,13 +161,13 @@ export async function executePrompt(input: ExecuteInput): Promise<RunResult> {
     latencyMs: providerResult.latencyMs,
     costEstimateUsd,
     cached: false,
-    model: parsed.model,
+    model: effectiveModel,
     provider: provider.name,
     finishReason: providerResult.finishReason,
     timestamp: Date.now(),
   };
 
-  // 8. Save to cache only when valid non-empty response was generated
+  // 9. Save to cache only when valid non-empty response was generated
   if (finalResult.text && finalResult.text.trim().length > 0) {
     engineCache.set(cacheKey, finalResult);
   }

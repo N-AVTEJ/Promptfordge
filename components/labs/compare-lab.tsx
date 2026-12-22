@@ -948,6 +948,7 @@ export function CompareLab() {
                   onChange={(e) => setModel(e.target.value)}
                   className="mt-1.5 w-full rounded-md border border-forge-border bg-daylight px-2.5 py-1.5 text-xs font-mono text-forge-text focus:border-cyan-500 focus:outline-none"
                 >
+                  <option value="ollama">Local AI (Ollama)</option>
                   <option value="gemini-1.5-flash">Gemini 1.5 Flash (Fast)</option>
                   <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
                   <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>

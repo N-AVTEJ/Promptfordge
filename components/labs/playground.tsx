@@ -299,6 +299,9 @@ export function PromptPlayground({
                   onChange={(e) => setModel(e.target.value)}
                   className="w-full rounded-md border border-forge-border bg-forge-elevated px-3 py-2 font-mono text-xs text-forge-text transition focus:border-ember-500 focus:outline-none focus:ring-1 focus:ring-ember-500"
                 >
+                  <optgroup label="Local AI">
+                    <option value="ollama">Local AI (Ollama)</option>
+                  </optgroup>
                   <optgroup label="Google Gemini">
                     <option value="gemini-1.5-flash">
                       Gemini 1.5 Flash (Fast & Cheap)

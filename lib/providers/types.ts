@@ -3,9 +3,15 @@
  * Shared AI Backend (Phase 3)
  */
 
+export interface ProviderChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
 export interface ProviderRunOptions {
   prompt: string;
   system?: string;
+  messages?: ProviderChatMessage[];
   temperature?: number;
   maxOutputTokens?: number;
   apiKey?: string;
@@ -21,7 +27,7 @@ export interface ProviderRunResult {
 }
 
 export interface Provider {
-  /** Unique provider identifier e.g. "gemini" | "openai" */
+  /** Unique provider identifier e.g. "gemini" | "openai" | "ollama" */
   readonly name: string;
   /** Default model identifier for this provider */
   readonly defaultModel: string;

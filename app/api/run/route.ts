@@ -203,6 +203,12 @@ export async function POST(req: NextRequest) {
 
     // 6. Provider Failure
     if (err instanceof ProviderError) {
+      const httpStatus =
+        err.statusCode === 404 ||
+        err.statusCode === 503 ||
+        err.statusCode === 504
+          ? err.statusCode
+          : 502;
       return NextResponse.json(
         {
           success: false,
@@ -213,7 +219,7 @@ export async function POST(req: NextRequest) {
             statusCode: err.statusCode,
           },
         },
-        { status: 502 }
+        { status: httpStatus }
       );
     }
 

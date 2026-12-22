@@ -322,7 +322,12 @@ export async function POST(req: NextRequest) {
 
   const hasLiveKey =
     !isKillSwitchActive() &&
-    Boolean(byokKey || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY);
+    Boolean(
+      byokKey ||
+        process.env.GEMINI_API_KEY ||
+        process.env.OPENAI_API_KEY ||
+        process.env.OLLAMA_BASE_URL?.trim()
+    );
 
   const judgeSelection = selectJudgeModel(model, { byokKey });
 

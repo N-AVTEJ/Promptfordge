@@ -1,18 +1,21 @@
 import { geminiProvider } from "./gemini";
 import { openaiProvider } from "./openai";
+import { ollamaProvider } from "./ollama";
 import { Provider } from "./types";
 
 export * from "./gemini";
 export * from "./openai";
+export * from "./ollama";
 export * from "./types";
 
 const providersByName: Record<string, Provider> = {
   gemini: geminiProvider,
   openai: openaiProvider,
+  ollama: ollamaProvider,
 };
 
 export function getProvider(nameOrModel: string): Provider {
-  const normalized = nameOrModel.toLowerCase();
+  const normalized = nameOrModel.trim().toLowerCase();
 
   // Match provider name directly
   if (providersByName[normalized]) {
@@ -30,6 +33,12 @@ export function getProvider(nameOrModel: string): Provider {
   ) {
     return openaiProvider;
   }
+  if (
+    normalized === ollamaProvider.defaultModel.toLowerCase() ||
+    normalized.startsWith("ollama:")
+  ) {
+    return ollamaProvider;
+  }
 
   // Model prefix heuristics
   if (normalized.startsWith("gemini")) {
@@ -37,6 +46,11 @@ export function getProvider(nameOrModel: string): Provider {
   }
   if (normalized.startsWith("gpt-") || normalized.startsWith("openai")) {
     return openaiProvider;
+  }
+
+  // Colon-tagged local model names (e.g. qwen3.5:4b, llama3:8b)
+  if (normalized.includes(":")) {
+    return ollamaProvider;
   }
 
   // Default provider is Gemini
@@ -61,6 +75,12 @@ export function listAvailableProviders(): Array<{
       defaultModel: openaiProvider.defaultModel,
       supportedModels: openaiProvider.supportedModels,
       isAvailable: openaiProvider.isAvailable(),
+    },
+    {
+      name: ollamaProvider.name,
+      defaultModel: ollamaProvider.defaultModel,
+      supportedModels: ollamaProvider.supportedModels,
+      isAvailable: ollamaProvider.isAvailable(),
     },
   ];
 }

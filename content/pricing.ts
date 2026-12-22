@@ -6,7 +6,7 @@
 export interface ModelPricing {
   modelId: string;
   displayName: string;
-  provider: "gemini" | "openai";
+  provider: "gemini" | "openai" | "ollama";
   inputCostPer1M: number; // in USD
   outputCostPer1M: number; // in USD
   contextWindow: number;
@@ -74,6 +74,20 @@ export function estimateCost(
   tokensOut: number
 ): number {
   const normalizedModel = (model || "").trim().toLowerCase();
+  const ollamaModel =
+    typeof process !== "undefined"
+      ? process.env.OLLAMA_MODEL?.trim().toLowerCase()
+      : undefined;
+
+  if (
+    normalizedModel === "ollama" ||
+    normalizedModel.startsWith("ollama:") ||
+    (ollamaModel && normalizedModel === ollamaModel) ||
+    (normalizedModel.includes(":") && !MODEL_PRICING_TABLE[normalizedModel])
+  ) {
+    return 0;
+  }
+
   const pricing = MODEL_PRICING_TABLE[normalizedModel] || DEFAULT_MODEL_PRICING;
   const safeTokensIn = Math.max(0, tokensIn || 0);
   const safeTokensOut = Math.max(0, tokensOut || 0);
