@@ -151,5 +151,44 @@
     "consoleErrors": [],
     "pageErrors": [],
     "timestamp": "2026-12-22T08:25:58.644Z"
+  },
+  {
+    "id": "m2-compare",
+    "route": "/labs/compare",
+    "status": "PASS",
+    "screenshot": "test-results/m2-compare.png",
+    "apiEndpoint": "/api/compare",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "2 techniques completed; sample=PROBE_OK_compare",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:27:02.003Z"
+  },
+  {
+    "id": "m3-context-builder",
+    "route": "/labs/context-builder",
+    "status": "PASS",
+    "screenshot": "test-results/m3-context-builder.png",
+    "apiEndpoint": "/api/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "Delimiter=PROBE_OK_m3_delimiter | Reflection=**Optimistic Concurrency Control (OCC)** assumes that confli",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:27:38.566Z"
+  },
+  {
+    "id": "m4-workflow",
+    "route": "/workflow",
+    "status": "PASS",
+    "screenshot": "test-results/m4-workflow.png",
+    "apiEndpoint": "/api/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "4 nodes Done; Output=PROBE_OK_workflow",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:28:19.259Z"
   }
 ]
