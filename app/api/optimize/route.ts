@@ -208,11 +208,13 @@ export async function POST(req: NextRequest) {
     }
 
     try {
+      const effectiveMaxTokens =
+        maxOutputTokens ?? (process.env.OLLAMA_BASE_URL?.trim() ? 220 : undefined);
       const result = await executePrompt({
         prompt: candidatePrompt,
         model,
         temperature,
-        maxOutputTokens,
+        maxOutputTokens: effectiveMaxTokens,
         apiKey: byokKey,
         ip,
         skipRateLimit: true, // Batch sub-run
@@ -469,6 +471,8 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({
     success: true,
+    provider: originalExec.runResult.provider,
+    model: originalExec.runResult.model,
     judgeModel: judgeSelection.model,
     judgeCrossProvider: judgeSelection.crossProvider,
     rubric: JUDGE_RUBRIC_SPEC,

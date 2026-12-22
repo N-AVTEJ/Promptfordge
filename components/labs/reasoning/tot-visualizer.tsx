@@ -29,6 +29,8 @@ export function TotVisualizer() {
   );
   const [selectedNodeId, setSelectedNodeId] = useState<string>("tot-root");
   const [filterPruned, setFilterPruned] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
+  const [liveOutputNote, setLiveOutputNote] = useState<string | null>(null);
 
   // Switch preset
   const handlePresetChange = (presetId: string) => {
@@ -41,12 +43,80 @@ export function TotVisualizer() {
     }
   };
 
-  // Run custom prompt
-  const handleRunCustom = () => {
-    if (!customInput.trim()) return;
-    const nextTree = buildTreeOfThoughts(customInput.trim());
-    setTreeState(nextTree);
-    setSelectedNodeId(nextTree.rootNodeId);
+  // Run custom prompt via live /api/run (falls back to deterministic engine if offline)
+  const handleRunCustom = async () => {
+    const query = customInput.trim();
+    if (!query || isSearching) return;
+    setIsSearching(true);
+    setLiveOutputNote(null);
+
+    const baseTree = buildTreeOfThoughts(query);
+
+    try {
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: `Use Tree-of-Thoughts for this task: "${query}".
+Provide 3 short candidate approaches labeled "Branch 1:", "Branch 2:", and "Branch 3:", followed by "Best Path:" with the concise final answer.`,
+          model: "gemini-1.5-flash",
+          temperature: 0.3,
+          maxOutputTokens: 260,
+          labId: "reasoning-tot",
+        }),
+      });
+      const json = await res.json();
+      const rawText: string | undefined = json?.data?.text;
+
+      if (res.ok && json?.success && rawText && !json?.demoData) {
+        const lines = rawText
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        const branchMatches = lines.filter((l) => /^(branch\s*\d+|option\s*\d+|path\s*\d+|\d+\.|[-*])/i.test(l));
+        const b1 = branchMatches[0] || lines[0] || rawText.slice(0, 140);
+        const b2 = branchMatches[1] || lines[1] || rawText.slice(0, 140);
+        const b3 = branchMatches[2] || lines[2] || rawText.slice(0, 140);
+        const bestLine =
+          lines.find((l) => /^(best\s*path|final|answer|chosen)/i.test(l)) || rawText;
+
+        const updatedNodes: Record<string, TotNode> = { ...baseTree.nodes };
+        const level1Nodes = Object.values(updatedNodes).filter((n) => n.depth === 1);
+        const branchTexts = [b1, b2, b3];
+        level1Nodes.forEach((n, idx) => {
+          const text = branchTexts[idx] || rawText;
+          updatedNodes[n.id] = {
+            ...n,
+            thoughtSummary: text,
+            detailedReasoning: rawText,
+          };
+        });
+        if (baseTree.chosenLeafId && updatedNodes[baseTree.chosenLeafId]) {
+          updatedNodes[baseTree.chosenLeafId] = {
+            ...updatedNodes[baseTree.chosenLeafId],
+            thoughtSummary: bestLine,
+            detailedReasoning: rawText,
+          };
+        }
+
+        setTreeState({
+          ...baseTree,
+          nodes: updatedNodes,
+        });
+        setSelectedNodeId(baseTree.chosenLeafId || baseTree.rootNodeId);
+        setLiveOutputNote(
+          `Live model (${json.data.provider || "ai"} · ${json.data.model || "model"}): ${bestLine}`
+        );
+      } else {
+        setTreeState(baseTree);
+        setSelectedNodeId(baseTree.rootNodeId);
+      }
+    } catch {
+      setTreeState(baseTree);
+      setSelectedNodeId(baseTree.rootNodeId);
+    } finally {
+      setIsSearching(false);
+    }
   };
 
   const selectedNode: TotNode | undefined = treeState.nodes[selectedNodeId];
@@ -142,12 +212,17 @@ export function TotVisualizer() {
             <button
               type="button"
               onClick={handleRunCustom}
-              disabled={!customInput.trim()}
+              disabled={!customInput.trim() || isSearching}
               className="rounded-md bg-ultramarine px-3 py-1.5 font-mono text-xs font-bold text-white hover:bg-ultramarine-600 disabled:opacity-50"
             >
-              Search Tree
+              {isSearching ? "Searching..." : "Search Tree"}
             </button>
           </div>
+          {liveOutputNote && (
+            <div className="mt-2 rounded-md border border-ultramarine/20 bg-ultramarine/5 px-3 py-2 font-mono text-[11px] text-navy">
+              {liveOutputNote}
+            </div>
+          )}
         </div>
 
         {/* Tree Telemetry Stats */}

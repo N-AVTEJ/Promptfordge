@@ -274,6 +274,8 @@ export async function POST(req: NextRequest) {
   } = { warning: null, lastProviderError: null };
 
   let totalCompletedRuns = 0;
+  let executedProvider: string | undefined;
+  let executedModel: string | undefined;
 
   // Execute jobs with concurrency pool from ENGINE_CONFIG
   try {
@@ -320,6 +322,8 @@ export async function POST(req: NextRequest) {
 
         rawRunsByTechnique[job.techniqueId]?.push(runEvaluation);
         totalCompletedRuns++;
+        if (!executedProvider && runRes.provider) executedProvider = runRes.provider;
+        if (!executedModel && runRes.model) executedModel = runRes.model;
       } catch (err) {
         if (err instanceof RateLimitError) {
           haltState.warning = {
@@ -512,7 +516,8 @@ export async function POST(req: NextRequest) {
     warning: rateLimitHaltWarning || undefined,
     data: {
       task,
-      model,
+      model: executedModel || model,
+      provider: executedProvider,
       temperature,
       expectedFormat: format || "none",
       referenceAnswerProvided: Boolean(referenceAnswer && referenceAnswer.trim().length > 0),

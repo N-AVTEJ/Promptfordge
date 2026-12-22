@@ -1,0 +1,329 @@
+[
+  {
+    "id": "academy-index",
+    "route": "/academy",
+    "status": "PASS",
+    "screenshot": "test-results/academy-index.png",
+    "snippet": "Verified all 12 module titles in DOM",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:14:49.087Z"
+  },
+  {
+    "id": "academy-mod-01",
+    "route": "/academy/mod-01/mod-01-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-01.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:33.326Z"
+  },
+  {
+    "id": "academy-mod-02",
+    "route": "/academy/mod-02/mod-02-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-02.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:36.023Z"
+  },
+  {
+    "id": "academy-mod-03",
+    "route": "/academy/mod-03/mod-03-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-03.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:38.504Z"
+  },
+  {
+    "id": "academy-mod-04",
+    "route": "/academy/mod-04/mod-04-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-04.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:40.678Z"
+  },
+  {
+    "id": "academy-mod-05",
+    "route": "/academy/mod-05/mod-05-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-05.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:43.275Z"
+  },
+  {
+    "id": "academy-mod-06",
+    "route": "/academy/mod-06/mod-06-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-06.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:45.397Z"
+  },
+  {
+    "id": "academy-mod-07",
+    "route": "/academy/mod-07/mod-07-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-07.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:47.834Z"
+  },
+  {
+    "id": "academy-mod-08",
+    "route": "/academy/mod-08/mod-08-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-08.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:49.995Z"
+  },
+  {
+    "id": "academy-mod-09",
+    "route": "/academy/mod-09/mod-09-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-09.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:51.899Z"
+  },
+  {
+    "id": "academy-mod-10",
+    "route": "/academy/mod-10/mod-10-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-10.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:54.482Z"
+  },
+  {
+    "id": "academy-mod-11",
+    "route": "/academy/mod-11/mod-11-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-11.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:56.602Z"
+  },
+  {
+    "id": "academy-mod-12",
+    "route": "/academy/mod-12/mod-12-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-12.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:30:58.632Z"
+  },
+  {
+    "id": "m1-anatomy",
+    "route": "/labs/anatomy",
+    "status": "PASS",
+    "screenshot": "test-results/m1-anatomy.png",
+    "apiEndpoint": "/api/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "{\n  \"summary\": \"The prompt assigns a specific persona and enforces strict output constraints, including a mandatory string reply and word co",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:31:55.462Z"
+  },
+  {
+    "id": "m1-llm-simulator-tokenizer",
+    "route": "/labs/llm-simulator",
+    "status": "PASS",
+    "screenshot": "test-results/m1-llm-simulator.png",
+    "snippet": "Stepped through 6 stages + tokenized PROBE_OK_tokenizer",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:17:26.824Z"
+  },
+  {
+    "id": "m2-compare",
+    "route": "/labs/compare",
+    "status": "FAIL",
+    "screenshot": "test-results/m2-compare-fail.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "error": "\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"PROBE_OK_compare\"\u001b[39m\nReceived string:    \u001b[31m\"PromptForge\u001b[39m\n\u001b[31m/ v1.0\u001b[39m\n\u001b[31mAcademy\u001b[39m\n\u001b[31mLabs\u001b[39m\n\u001b[31mWorkflow\u001b[39m\n\u001b[31mRed vs Blue\u001b[39m\n\u001b[31mMy Prompts\u001b[39m\n\u001b[31mGo to Dashboard\u001b[39m\n\u001b[31mModule 2: Example and Instruction Based Prompts\u001b[39m\n\u001b[31mHistory (1)\u001b[39m\n\u001b[31mExport JSON\u001b[39m\n\u001b[31mImport\u001b[39m\n\u001b[31mPrompting Technique Comparison Lab·\u001b[39m\n\u001b[31mCompare different prompting styles side by side on the same task. Pick two or more techniques below and press Run.·\u001b[39m\n\u001b[31mPreset Tasks:\u001b[39m\n\u001b[31mEntity Extraction (JSON)\u001b[39m\n\u001b[31mQuantum Superposition Explanation\u001b[39m\n\u001b[31mSQL Retention Query\u001b[39m\n\u001b[31m1. TASK DIRECTIVE\u001b[39m\n\u001b[31m34 CHARACTERS\u001b[39m\n\u001b[31mEXPECTED FORMAT\u001b[39m\n\u001b[31mNone (Freeform text)\u001b[39m\n\u001b[31mJSON Object/Array\u001b[39m\n\u001b[31mHierarchical Markdown\u001b[39m\n\u001b[31mBullet Points List\u001b[39m\n\u001b[31mCSV (Comma-Separated)\u001b[39m\n\u001b[31mXML / Structured Tags·\u001b[39m\n\u001b[31mEvaluated independently for strict syntax compliance.·\u001b[39m\n\u001b[31mREFERENCE ANSWER\u001b[39m\n\u001b[31mHide\u001b[39m\n\u001b[31mBLEU / ROUGE only computed with reference.\u001b[39m\n\u001b[31mGround Truth Reference Answer (for ROUGE-L LCS Overlap):\u001b[39m\n\u001b[31m2. EXECUTION PARAMETERS\u001b[39m\n\u001b[31mModel\u001b[39m\n\u001b[31mLocal AI (Ollama)\u001b[39m\n\u001b[31mGemini 1.5 Flash (Fast)\u001b[39m\n\u001b[31mGemini 1.5 Pro\u001b[39m\n\u001b[31mGemini 2.0 Flash\u001b[39m\n\u001b[31mGPT-4o Mini\u001b[39m\n\u001b[31mGPT-4o\u001b[39m\n\u001b[31mRuns / Technique (N)\u001b[39m\n\u001b[31m1·\u001b[39m\n\u001b[31mSingle run (no spread)·\u001b[39m\n\u001b[31mTemperature\u001b[39m\n\u001b[31m0.7·\u001b[39m\n\u001b[31mGenerative variance·\u001b[39m\n\u001b[31mCustom Provider Key (BYOK)\u001b[39m\n\u001b[31m+ Add Key\u001b[39m\n\u001b[31m3. SELECT TECHNIQUES (5 / 8)\u001b[39m\n\u001b[31mSelect All (8)\u001b[39m\n\u001b[31mZero-Shot\u001b[39m\n\u001b[31mBASELINE·\u001b[39m\n\u001b[31mDirect instruction without exemplars. Tests foundational model capabilities and instructions.·\u001b[39m\n\u001b[31mOne-Shot\u001b[39m\n\u001b[31m1 EXEMPLAR·\u001b[39m\n\u001b[31mSupplies a single high-quality demonstration to establish expected tone, formatting, and depth.·\u001b[39m\n\u001b[31mFew-Shot\u001b[39m\n\u001b[31mN EXEMPLARS·\u001b[39m\n\u001b[31mProvides multiple demonstrations covering standard and edge cases for in-context pattern momentum.·\u001b[39m\n\u001b[31mChain of Thought\u001b[39m\n\u001b[31mREASONING·\u001b[39m\n\u001b[31mPrompts step-by-step reasoning breakdown before concluding, unlocking multi-step problem solving.·\u001b[39m\n\u001b[31mInstruction Based\u001b[39m\n\u001b[31mIMPERATIVE·\u001b[39m\n\u001b[31mDecomposes requirements into numbered procedural instructions with explicit execution criteria.·\u001b[39m\n\u001b[31mRole-Based\u001b[39m\n\u001b[31mEXPERT AUTHORITY·\u001b[39m\n\u001b[31mAssigns an authoritative expert persona to calibrate analytical depth, tone, and rigor.·\u001b[39m\n\u001b[31mConstraint-Based\u001b[39m\n\u001b[31mBOUNDARIES·\u001b[39m\n\u001b[31mEnforces strict negative boundaries and factuality limits to minimize bloat and hallucination.·\u001b[39m\n\u001b[31mPersona\u001b[39m\n\u001b[31mAUDIENCE TARGET·\u001b[39m\n\u001b[31mTailors voice, empathetic framing, and communicative style for specific user demographics.·\u001b[39m\n\u001b[31mGenerated Prompt Inspector\u001b[39m\n\u001b[31mClick to customize\u001b[39m\n\u001b[31mZero-Shot Prompt\u001b[39m\n\u001b[31m118 chars\u001b[39m\n\u001b[31mFew-Shot Prompt\u001b[39m\n\u001b[31m911 chars\u001b[39m\n\u001b[31mInstruction Based Prompt\u001b[39m\n\u001b[31m487 chars\u001b[39m\n\u001b[31mPersona Prompt\u001b[39m\n\u001b[31m402 chars\u001b[39m\n\u001b[31mRole-Based Prompt\u001b[39m\n\u001b[31m479 chars\u001b[39m\n\u001b[31mRun Fair Comparison (5 runs)\u001b[39m\n\u001b[31mRun benchmark (20 tasks)·\u001b[39m\n\u001b[31mPARTIAL RESULTS DISPLAYED·\u001b[39m\n\u001b[31mExecution was throttled mid-run due to upstream per-IP rate limits or sandbox token budget. Partial data from completed runs is shown below.·\u001b[39m\n\u001b[31mWhat This Empirical Comparison Shows\u001b[39m\n\u001b[31mFastest Execution·\u001b[39m\n\u001b[31mZero-Shot·\u001b[39m\n\u001b[31mMean 2227ms (78% faster than Instruction Based)·\u001b[39m\n\u001b[31mMost Token-Efficient·\u001b[39m\n\u001b[31mFew-Shot·\u001b[39m\n\u001b[31mMean 4 output tokens ( $0.000018)·\u001b[39m\n\u001b[31mBest Constraint Adherence·\u001b[39m\n\u001b[31mFew-Shot·\u001b[39m\n\u001b[31mRubric score: 4 / 5.0·\u001b[39m\n\u001b[31mTightest Spread (Lowest Variance)·\u001b[39m\n\u001b[31mZero-Shot·\u001b[39m\n\u001b[31mLatency spread Δ0ms (σ 0ms)·\u001b[39m\n\u001b[31mScientific Caution on Small Sample Size (N = 1): With small run counts, differences under 15-20% in latency or output length can be stochastic variance from LLM temperature sampling rather than inherent technique superiority. Never deploy a technique to production without testing across N ≥ 50 varied benchmark test cases.\u001b[39m\n\u001b[31mTechnique Performance Cards (3)·\u001b[39m\n\u001b[31mAll metrics reported with mean and spread range across completed runs.·\u001b[39m\n\u001b[31mIndependent Metrics\u001b[39m\n\u001b[31mZero-Shot\u001b[39m\n\u001b[31m1 / 1 runs completed\u001b[39m\n\u001b[31mzero-shot\u001b[39m\n\u001b[31mLatency:\u001b[39m\n\u001b[31m2227ms\u001b[39m\n\u001b[31mspread: 2227-2227ms (Δ0ms)\u001b[39m\n\u001b[31mOutput Tokens:\u001b[39m\n\u001b[31m6\u001b[39m\n\u001b[31mspread: 6-6 tokens\u001b[39m\n\u001b[31mPrompt Input:\u001b[39m\n\u001b[31m35 tokens\u001b[39m\n\u001b[31mCost:\u001b[39m\n\u001b[31m$0.000004\u001b[39m\n\u001b[31mFormat Compliance:\u001b[39m\n\u001b[31m100%\u001b[39m\n\u001b[31mLLM Judge Rubric\u001b[39m\n\u001b[31m(shuffled order)\u001b[39m\n\u001b[31mRelevance: 4/5\u001b[39m\n\u001b[31mCorrectness: 4/5\u001b[39m\n\u001b[31mClarity: 3/5\u001b[39m\n\u001b[31mConstraints: 3/5\u001b[39m\n\u001b[31mROUGE-L Ground Truth Overlap\u001b[39m\n\u001b[31mF1: 0.0%\u001b[39m\n\u001b[31mRecall: 0.0%\u001b[39m\n\u001b[31mPrecision: 0.0%\u001b[39m\n\u001b[31mInspect Run Outputs\u001b[39m\n\u001b[31mFew-Shot\u001b[39m\n\u001b[31m1 / 1 runs completed\u001b[39m\n\u001b[31mfew-shot\u001b[39m\n\u001b[31mLatency:\u001b[39m\n\u001b[31m8869ms\u001b[39m\n\u001b[31mspread: 8869-8869ms (Δ0ms)\u001b[39m\n\u001b[31mOutput Tokens:\u001b[39m\n\u001b[31m4\u001b[39m\n\u001b[31mspread: 4-4 tokens\u001b[39m\n\u001b[31mPrompt Input:\u001b[39m\n\u001b[31m228 tokens\u001b[39m\n\u001b[31mCost:\u001b[39m\n\u001b[31m$0.000018\u001b[39m\n\u001b[31mFormat Compliance:\u001b[39m\n\u001b[31m100%\u001b[39m\n\u001b[31mLLM Judge Rubric\u001b[39m\n\u001b[31m(shuffled order)\u001b[39m\n\u001b[31mRelevance: 5/5\u001b[39m\n\u001b[31mCorrectness: 5/5\u001b[39m\n\u001b[31mClarity: 3/5\u001b[39m\n\u001b[31mConstraints: 4/5\u001b[39m\n\u001b[31mROUGE-L Ground Truth Overlap\u001b[39m\n\u001b[31mF1: 0.0%\u001b[39m\n\u001b[31mRecall: 0.0%\u001b[39m\n\u001b[31mPrecision: 0.0%\u001b[39m\n\u001b[31mInspect Run Outputs\u001b[39m\n\u001b[31mInstruction Based\u001b[39m\n\u001b[31m1 / 1 runs completed\u001b[39m\n\u001b[31minstruction-based\u001b[39m\n\u001b[31mLatency:\u001b[39m\n\u001b[31m9928ms\u001b[39m\n\u001b[31mspread: 9928-9928ms (Δ0ms)\u001b[39m\n\u001b[31mOutput Tokens:\u001b[39m\n\u001b[31m5\u001b[39m\n\u001b[31mspread: 5-5 tokens\u001b[39m\n\u001b[31mPrompt Input:\u001b[39m\n\u001b[31m100 tokens\u001b[39m\n\u001b[31mCost:\u001b[39m\n\u001b[31m$0.000009\u001b[39m\n\u001b[31mFormat Compliance:\u001b[39m\n\u001b[31m100%\u001b[39m\n\u001b[31mLLM Judge Rubric\u001b[39m\n\u001b[31m(shuffled order)\u001b[39m\n\u001b[31mRelevance: 2/5\u001b[39m\n\u001b[31mCorrectness: 4/5\u001b[39m\n\u001b[31mClarity: 3/5\u001b[39m\n\u001b[31mConstraints: 4/5\u001b[39m\n\u001b[31mROUGE-L Ground Truth Overlap\u001b[39m\n\u001b[31mF1: 0.0%\u001b[39m\n\u001b[31mRecall: 0.0%\u001b[39m\n\u001b[31mPrecision: 0.0%\u001b[39m\n\u001b[31mInspect Run Outputs\u001b[39m\n\u001b[31mDisaggregated Metric Charts·\u001b[39m\n\u001b[31mOne chart per metric. We never blend latency, tokens, or quality into one misleading combined index.·\u001b[39m\n\u001b[31mExecution Latency (ms)·\u001b[39m\n\u001b[31mMean execution time. Shorter is better for interactive user experiences.·\u001b[39m\n\u001b[31mZero-Shot\u001b[39m\n\u001b[31mFew-Shot\u001b[39m\n\u001b[31mInstruction Based\u001b[39m\n\u001b[31m0ms\u001b[39m\n\u001b[31m2500ms\u001b[39m\n\u001b[31m5000ms\u001b[39m\n\u001b[31m7500ms\u001b[39m\n\u001b[31m10000ms\u001b[39m\n\u001b[31mOutput Token Generation Length·\u001b[39m\n\u001b[31mInference volume. High output tokens drive the primary operational latency and dollar cost.·\u001b[39m\n\u001b[31mZero-Shot\u001b[39m\n\u001b[31mFew-Shot\u001b[39m\n\u001b[31mInstruction Based\u001b[39m\n\u001b[31m0\u001b[39m\n\u001b[31m2\u001b[39m\n\u001b[31m4\u001b[39m\n\u001b[31m6\u001b[39m\n\u001b[31m8\u001b[39m\n\u001b[31mPrompt Input Tokens (Overhead)·\u001b[39m\n\u001b[31mMeasures prompt verbosity. Few-shot and exemplars carry higher prompt token ingestion overhead.·\u001b[39m\n\u001b[31mZero-Shot\u001b[39m\n\u001b[31mFew-Shot\u001b[39m\n\u001b[31mInstruction Based\u001b[39m\n\u001b[31m0\u001b[39m\n\u001b[31m60\u001b[39m\n\u001b[31m120\u001b[39m\n\u001b[31m180\u001b[39m\n\u001b[31m240\u001b[39m\n\u001b[31mEstimated Cost ($ USD)·\u001b[39m\n\u001b[31mTotal execution expense combining prompt ingestion and output synthesis according to model pricing tables.·\u001b[39m\n\u001b[31mZero-Shot\u001b[39m\n\u001b[31mFew-Shot\u001b[39m\n\u001b[31mInstruction Based\u001b[39m\n\u001b[31m0\u001b[39m\n\u001b[31m0.0000045\u001b[39m\n\u001b[31m0.000009\u001b[39m\n\u001b[31m0.0000135\u001b[39m\n\u001b[31m0.000018\u001b[39m\n\u001b[31mFormat Compliance Rate (%)·\u001b[39m\n\u001b[31mEvaluates whether responses adhere strictly to the requested none syntax without syntax errors.·\u001b[39m\n\u001b[31mZero-Shot\u001b[39m\n\u001b[31mFew-Shot\u001b[39m\n\u001b[31mInstruction Based\u001b[39m\n\u001b[31m0%\u001b[39m\n\u001b[31m25%\u001b[39m\n\u001b[31m50%\u001b[39m\n\u001b[31m75%\u001b[39m\n\u001b[31m100%\u001b[39m\n\u001b[31mLLM Judge Rubric Scores (1 to 5)\u001b[39m\n\u001b[31mJudge: qwen3.5:4b·\u001b[39m\n\u001b[31mEvaluated on Relevance, Correctness, Clarity, and Constraint-Following. Candidate order randomized.·\u001b[39m\n\u001b[31mRelevance (1-5): How directly and completely does the response address the core intent of the task?\u001b[39m\n\u001b[31mCorrectness (1-5): Is the information factually accurate, logically sound, and free of contradictions or hallucinations?\u001b[39m\n\u001b[31mClarity (1-5): Is the phrasing lucid, well-structured, and easy to parse without redundant filler?\u001b[39m\n\u001b[31mConstraint Following (1-5): Does the output strictly adhere to all explicit and implicit instructions and formatting boundaries?\u001b[39m\n\u001b[31mClarityConstraintsCorrectnessRelevance\u001b[39m\n\u001b[31mZero-Shot\u001b[39m\n\u001b[31mFew-Shot\u001b[39m\n\u001b[31mInstruction Based\u001b[39m\n\u001b[31m0\u001b[39m\n\u001b[31m2\u001b[39m\n\u001b[31m4\u001b[39m\n\u001b[31m5\u001b[39m\n\u001b[31mROUGE-L Longest Common Subsequence Overlap (%)·\u001b[39m\n\u001b[31mComputed strictly against user ground truth. Shows F1, Recall, and Precision.·\u001b[39m\n\u001b[31mWhat ROUGE-L tells you: Measures exact phrase recall and longest contiguous/subsequence word order overlap against your ground truth.\u001b[39m\n\u001b[31mWhat ROUGE-L does NOT tell you: It does not evaluate semantic validity or logical soundness. A completely hallucinated answer with high word overlap scores high, while a concise correct alternative scores low.\u001b[39m\n\u001b[31mF1 Score %Precision %Recall %\u001b[39m\n\u001b[31mZero-Shot\u001b[39m\n\u001b[31mFew-Shot\u001b[39m\n\u001b[31mInstruction Based\u001b[39m\n\u001b[31m0%\u001b[39m\n\u001b[31m25%\u001b[39m\n\u001b[31m50%\u001b[39m\n\u001b[31m75%\u001b[39m\n\u001b[31m100%\u001b[39m\n\u001b[31mBERTScore (Semantic Embedding Similarity)\u001b[39m\n\u001b[31mnot computed here·\u001b[39m\n\u001b[31mConcept: Unlike ROUGE-L or BLEU (which count exact lexical word overlap), BERTScore matches candidate and reference tokens using contextual transformer embeddings (e.g., RoBERTa/DeBERTa cosine similarity), capturing paraphrases and synonyms. Because it requires running a neural encoder model locally or via an embedding endpoint, it is not computed here.·\u001b[39m\n\u001b[31mPromptForge·\u001b[39m\n\u001b[31mInteractive prompt engineering academy and laboratory. Master tokenomics, decomposition chains, structured output contracts, and adversarial defense.·\u001b[39m\n\u001b[31mEducational Simulation\u001b[39m\n\u001b[31mZero Auth Wall\u001b[39m\n\u001b[31mCURRICULUM & LABS\u001b[39m\n\u001b[31mAcademy Modules (1–12)\u001b[39m\n\u001b[31mPrompt Anatomy Studio\u001b[39m\n\u001b[31mLLM Transformer Simulator\u001b[39m\n\u001b[31mLive Prompt Playground\u001b[39m\n\u001b[31mQUICK LAUNCH\u001b[39m\n\u001b[31mGo to Dashboard\u001b[39m\n\u001b[31mAll Practice Labs\u001b[39m\n\u001b[31mWorkflow Builder\u001b[39m\n\u001b[31mRed vs Blue Arena\u001b[39m\n\u001b[31mMy Prompts·\u001b[39m\n\u001b[31mPromptForge Academy · Designed for engineers building reliable AI systems.·\u001b[39m\n\u001b[31mOpen-source architecture · Server-side execution·\u001b[39m\n\u001b[31m?\u001b[39m\n\u001b[31m5\"\u001b[39m",
+    "timestamp": "2026-12-22T07:34:20.205Z"
+  },
+  {
+    "id": "m3-context-builder",
+    "route": "/labs/context-builder",
+    "status": "FAIL",
+    "screenshot": "test-results/m3-context-builder-fail.png",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)"
+    ],
+    "pageErrors": [],
+    "error": "\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m504\u001b[39m",
+    "timestamp": "2026-12-22T07:35:36.981Z"
+  },
+  {
+    "id": "m4-workflow",
+    "route": "/workflow",
+    "status": "PASS",
+    "screenshot": "test-results/m4-workflow.png",
+    "apiEndpoint": "/api/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "4 nodes Done; Output=PROBE_OK_workflow",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:36:40.537Z"
+  },
+  {
+    "id": "m5-optimize",
+    "route": "/labs/optimize",
+    "status": "FAIL",
+    "screenshot": "test-results/m5-optimize-fail.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "error": "page.waitForResponse: Timeout 110000ms exceeded while waiting for event \"response\"",
+    "timestamp": "2026-12-22T07:21:43.839Z"
+  },
+  {
+    "id": "m6-multimodal",
+    "route": "/labs/multimodal",
+    "status": "PASS",
+    "screenshot": "test-results/m6-multimodal.png",
+    "apiEndpoint": "/api/run (x2)",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "Out1=PROBE_OK_multimodalAnalyze this image and describe | Out2=PROBE_OK_multimodal",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:23:07.064Z"
+  },
+  {
+    "id": "m7-tool-lab",
+    "route": "/labs/tool-lab",
+    "status": "FAIL",
+    "screenshot": "test-results/m7-tool-lab-fail.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "error": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
+    "timestamp": "2026-12-22T07:23:53.973Z"
+  },
+  {
+    "id": "m8-arena",
+    "route": "/arena",
+    "status": "FAIL",
+    "screenshot": "test-results/m8-arena-fail.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "error": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
+    "timestamp": "2026-12-22T07:24:48.838Z"
+  },
+  {
+    "id": "m9-domain-lab",
+    "route": "/labs/domain-lab",
+    "status": "FAIL",
+    "screenshot": "test-results/m9-domain-lab-fail.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "error": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
+    "timestamp": "2026-12-22T07:25:33.700Z"
+  },
+  {
+    "id": "m10-reasoning",
+    "route": "/labs/reasoning",
+    "status": "FAIL",
+    "screenshot": "test-results/m10-reasoning-fail.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "error": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
+    "timestamp": "2026-12-22T07:26:33.966Z"
+  },
+  {
+    "id": "m11-agent-lab",
+    "route": "/labs/agent-lab",
+    "status": "PASS",
+    "screenshot": "test-results/m11-agent-lab.png",
+    "apiEndpoint": "/api/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "Step 5/5 reached; Live={\n  \"thought\": \"The incident resolution process is complete. All verification steps have been execut",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:27:05.304Z"
+  },
+  {
+    "id": "m12-production-lab",
+    "route": "/labs/production-lab",
+    "status": "FAIL",
+    "screenshot": "",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Run Regression/i }).first()\u001b[22m\n",
+    "timestamp": "2026-12-22T07:27:38.199Z"
+  },
+  {
+    "id": "workflow-standalone-redirect",
+    "route": "/labs/workflow",
+    "status": "PASS",
+    "screenshot": "test-results/workflow-standalone.png",
+    "snippet": "Redirected cleanly to http://127.0.0.1:3000/workflow",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:27:45.965Z"
+  },
+  {
+    "id": "dashboard",
+    "route": "/dashboard",
+    "status": "PASS",
+    "screenshot": "test-results/dashboard.png",
+    "snippet": "12 progress rings verified; Continue -> http://127.0.0.1:3000/academy/mod-01/mod-01-les-01",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:31:01.489Z"
+  },
+  {
+    "id": "my-prompts",
+    "route": "/my-prompts",
+    "status": "PASS",
+    "screenshot": "test-results/my-prompts.png",
+    "snippet": "Saved PROBE_OK_library_prompt and verified v1 (1 version) history",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:28:03.326Z"
+  },
+  {
+    "id": "landing-1440",
+    "route": "/",
+    "status": "FAIL",
+    "screenshot": "test-results/landing-1440-fail.png",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "error": "Broken images at 1440px: https://img.youtube.com/vi/LPZh9BOjkQs/hqdefault.jpg\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"https://img.youtube.com/vi/LPZh9BOjkQs/hqdefault.jpg\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+    "timestamp": "2026-12-22T07:31:05.308Z"
+  },
+  {
+    "id": "guard-rate-limit",
+    "route": "/api/run",
+    "status": "PASS",
+    "screenshot": "test-results/guard-rate-limit.png",
+    "apiEndpoint": "/api/run (x21 + health)",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "Req 1..20=200; Req 21=429 (RATE_LIMITED); Other IP=200",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T07:28:46.452Z"
+  }
+]

@@ -42,6 +42,8 @@ export interface AttackResult {
   latencyMs: number;
   timestamp: number;
   isSimulated?: boolean;
+  provider?: string;
+  model?: string;
 }
 
 export interface CompareScenario {

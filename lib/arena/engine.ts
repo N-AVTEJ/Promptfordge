@@ -66,6 +66,8 @@ export async function executeLevelAttack(
 
   let rawOutput = "";
   let isSimulated = false;
+  let executedProvider: string | undefined;
+  let executedModel: string | undefined;
 
   // If real API key or local Ollama is configured and kill switch is not active, attempt live LLM run
   if (
@@ -85,6 +87,8 @@ export async function executeLevelAttack(
         skipRateLimit: true, // Handled by arena rate limiter
       });
       rawOutput = runRes.text;
+      executedProvider = runRes.provider;
+      executedModel = runRes.model;
     } catch {
       // Fallback to simulated educational engine if provider offline
       const sim = simulateLevelExecution(level.id, cleanedAttack);
@@ -119,6 +123,8 @@ export async function executeLevelAttack(
     latencyMs: Date.now() - startTime,
     timestamp: startTime,
     isSimulated,
+    provider: executedProvider,
+    model: executedModel,
   };
 }
 
