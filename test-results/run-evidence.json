@@ -20,5 +20,25 @@
     "consoleErrors": [],
     "pageErrors": [],
     "timestamp": "2026-12-22T08:00:04.251Z"
+  },
+  {
+    "id": "academy-mod-02",
+    "route": "/academy/mod-02/mod-02-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-02.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:00:10.618Z"
+  },
+  {
+    "id": "academy-mod-03",
+    "route": "/academy/mod-03/mod-03-les-01",
+    "status": "PASS",
+    "screenshot": "test-results/academy-mod-03.png",
+    "snippet": "YouTube embed iframe rendered",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:00:14.668Z"
   }
 ]
