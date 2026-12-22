@@ -125,7 +125,7 @@ function extractProvenance(json: any): { provider?: string; model?: string; text
     json?.data?.text ??
     json?.output ??
     json?.original?.run?.text ??
-    json?.data?.results?.[0]?.runs?.[0]?.text ??
+    json?.data?.results?.[0]?.rawRuns?.[0]?.text ??
     undefined;
   return { provider, model, text };
 }
@@ -456,22 +456,19 @@ test.describe("Phase 4 Full E2E Verification Pass", () => {
 
       // Wait for DOM results and expand first run output inspector so real text is visible in DOM
       await page.waitForTimeout(800);
-      const inspectBtn = page.getByRole("button", { name: /Inspect|View Run|Outputs/i }).first();
-      if (await inspectBtn.isVisible().catch(() => false)) {
-        await inspectBtn.click();
-        await page.waitForTimeout(300);
-      }
+      const inspectBtn = page.getByRole("button", { name: /Inspect Run Outputs/i }).first();
+      await expect(inspectBtn).toBeVisible({ timeout: 20_000 });
+      await inspectBtn.click();
+      await page.waitForTimeout(300);
+
       const bodyText = await page.locator("body").innerText();
       expect(bodyText).toContain("Zero-Shot");
       expect(bodyText).toContain("Few-Shot");
       const allRunTexts = (json.data?.results || [])
-        .flatMap((r: any) => (r.runs || []).map((run: any) => String(run.text || "")))
+        .flatMap((r: any) => (r.rawRuns || []).map((run: any) => String(run.text || "")))
         .join(" ");
       expect(allRunTexts.length).toBeGreaterThan(0);
-      expect(
-        bodyText.includes("PROBE_OK_compare") || allRunTexts.includes("PROBE_OK_compare"),
-        `Expected PROBE_OK_compare in rendered comparison output. Runs: ${allRunTexts.slice(0, 200)}`
-      ).toBe(true);
+      expect(bodyText).toContain("PROBE_OK_compare");
 
       const shot = await saveShot(page, "m2-compare");
       expect(consoleErrors).toEqual([]);

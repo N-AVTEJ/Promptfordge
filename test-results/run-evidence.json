@@ -157,22 +157,25 @@
     "route": "/labs/compare",
     "status": "FAIL",
     "screenshot": "test-results/m2-compare-fail.png",
-    "consoleErrors": [],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
     "pageErrors": [],
-    "error": "\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m",
-    "timestamp": "2026-12-22T07:46:23.823Z"
+    "error": "locator.fill: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('textarea').first()\u001b[22m\n",
+    "timestamp": "2026-12-22T07:52:38.566Z"
   },
   {
     "id": "m3-context-builder",
     "route": "/labs/context-builder",
-    "status": "FAIL",
-    "screenshot": "test-results/m3-context-builder-fail.png",
-    "consoleErrors": [
-      "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)"
-    ],
+    "status": "PASS",
+    "screenshot": "test-results/m3-context-builder.png",
+    "apiEndpoint": "/api/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "Delimiter=PROBE_OK_m3_delimiter | Reflection=**Optimistic Concurrency Control (OCC)** assumes that confli",
+    "consoleErrors": [],
     "pageErrors": [],
-    "error": "\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m504\u001b[39m",
-    "timestamp": "2026-12-22T07:35:36.981Z"
+    "timestamp": "2026-12-22T07:47:08.755Z"
   },
   {
     "id": "m4-workflow",
@@ -190,12 +193,15 @@
   {
     "id": "m5-optimize",
     "route": "/labs/optimize",
-    "status": "FAIL",
-    "screenshot": "test-results/m5-optimize-fail.png",
+    "status": "PASS",
+    "screenshot": "test-results/m5-optimize.png",
+    "apiEndpoint": "/api/optimize",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "Improvements=3; ROUGE-L & BLEU computed",
     "consoleErrors": [],
     "pageErrors": [],
-    "error": "page.waitForResponse: Timeout 200000ms exceeded while waiting for event \"response\"",
-    "timestamp": "2026-12-22T07:40:06.134Z"
+    "timestamp": "2026-12-22T07:50:21.087Z"
   },
   {
     "id": "m6-multimodal",
