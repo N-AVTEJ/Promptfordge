@@ -153,5 +153,31 @@
     "consoleErrors": [],
     "pageErrors": [],
     "timestamp": "2026-12-22T08:01:27.450Z"
+  },
+  {
+    "id": "m2-compare",
+    "route": "/labs/compare",
+    "status": "PASS",
+    "screenshot": "test-results/m2-compare.png",
+    "apiEndpoint": "/api/compare",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "2 techniques completed; sample=PROBE_OK_compare",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:02:33.467Z"
+  },
+  {
+    "id": "m3-context-builder",
+    "route": "/labs/context-builder",
+    "status": "PASS",
+    "screenshot": "test-results/m3-context-builder.png",
+    "apiEndpoint": "/api/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "Delimiter=PROBE_OK_m3_delimiter | Reflection=**Optimistic Concurrency Control (OCC)** assumes that confli",
+    "consoleErrors": [],
+    "pageErrors": [],
+    "timestamp": "2026-12-22T08:03:26.129Z"
   }
 ]
