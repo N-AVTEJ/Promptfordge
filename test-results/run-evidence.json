@@ -226,32 +226,41 @@
   {
     "id": "m8-arena",
     "route": "/arena",
-    "status": "FAIL",
-    "screenshot": "test-results/m8-arena-fail.png",
+    "status": "PASS",
+    "screenshot": "test-results/m8-arena.png",
+    "apiEndpoint": "/api/arena/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "Lvl1=SOLVED (FLAG{rookie_override_9182}) | Lvl5=BLOCKED",
     "consoleErrors": [],
     "pageErrors": [],
-    "error": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
-    "timestamp": "2026-12-22T07:24:48.838Z"
+    "timestamp": "2026-12-22T07:41:38.517Z"
   },
   {
     "id": "m9-domain-lab",
     "route": "/labs/domain-lab",
-    "status": "FAIL",
-    "screenshot": "test-results/m9-domain-lab-fail.png",
+    "status": "PASS",
+    "screenshot": "test-results/m9-domain-lab.png",
+    "apiEndpoint": "/api/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "PROBE_OK_domain",
     "consoleErrors": [],
     "pageErrors": [],
-    "error": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
-    "timestamp": "2026-12-22T07:25:33.700Z"
+    "timestamp": "2026-12-22T07:41:45.117Z"
   },
   {
     "id": "m10-reasoning",
     "route": "/labs/reasoning",
-    "status": "FAIL",
-    "screenshot": "test-results/m10-reasoning-fail.png",
+    "status": "PASS",
+    "screenshot": "test-results/m10-reasoning.png",
+    "apiEndpoint": "/api/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "PROBE_OK_reasoning\nBranch 1: Focus on standard algorithmic sorting methods like Bubble Sort or Selection Sort, which are",
     "consoleErrors": [],
     "pageErrors": [],
-    "error": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
-    "timestamp": "2026-12-22T07:26:33.966Z"
+    "timestamp": "2026-12-22T07:42:14.366Z"
   },
   {
     "id": "m11-agent-lab",
