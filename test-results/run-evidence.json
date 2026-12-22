@@ -194,8 +194,8 @@
     "screenshot": "test-results/m5-optimize-fail.png",
     "consoleErrors": [],
     "pageErrors": [],
-    "error": "page.waitForResponse: Timeout 110000ms exceeded while waiting for event \"response\"",
-    "timestamp": "2026-12-22T07:21:43.839Z"
+    "error": "page.waitForResponse: Timeout 200000ms exceeded while waiting for event \"response\"",
+    "timestamp": "2026-12-22T07:40:06.134Z"
   },
   {
     "id": "m6-multimodal",
@@ -213,12 +213,15 @@
   {
     "id": "m7-tool-lab",
     "route": "/labs/tool-lab",
-    "status": "FAIL",
-    "screenshot": "test-results/m7-tool-lab-fail.png",
+    "status": "PASS",
+    "screenshot": "test-results/m7-tool-lab.png",
+    "apiEndpoint": "/api/run",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "snippet": "The provided tool results do not contain data for calculating **14 * 6**. Instead, they show:\n1. A calculation of `45 * ",
     "consoleErrors": [],
     "pageErrors": [],
-    "error": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
-    "timestamp": "2026-12-22T07:23:53.973Z"
+    "timestamp": "2026-12-22T07:41:03.286Z"
   },
   {
     "id": "m8-arena",
