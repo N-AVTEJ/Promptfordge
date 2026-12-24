@@ -88,14 +88,12 @@ Provide 3 short candidate approaches labeled "Branch 1:", "Branch 2:", and "Bran
           updatedNodes[n.id] = {
             ...n,
             thoughtSummary: text,
-            detailedReasoning: rawText,
           };
         });
         if (baseTree.chosenLeafId && updatedNodes[baseTree.chosenLeafId]) {
           updatedNodes[baseTree.chosenLeafId] = {
             ...updatedNodes[baseTree.chosenLeafId],
             thoughtSummary: bestLine,
-            detailedReasoning: rawText,
           };
         }
 
